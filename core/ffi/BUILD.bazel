@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_test")
 load("//rules:objc_darwin.bzl", "objc_darwin_dylib")
 
 package(default_visibility = ["//visibility:public"])
@@ -16,7 +16,7 @@ objc_darwin_dylib(
         "System",
         "objc",
     ],
-    install_name = "@rpath/smoke_dylib.dylib",
+    install_name = "@rpath/libsmoke_dylib.dylib",
 )
 
 objc_darwin_dylib(
@@ -40,7 +40,12 @@ objc_darwin_dylib(
         "System",
         "objc",
     ],
-    install_name = "@rpath/reminders_ffi_dylib.dylib",
+    install_name = "@rpath/libreminders_ffi_dylib.dylib",
+)
+
+cc_import(
+    name = "reminders_ffi",
+    shared_library = ":reminders_ffi_dylib",
 )
 
 cc_library(

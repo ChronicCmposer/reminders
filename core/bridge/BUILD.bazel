@@ -40,8 +40,20 @@ rust_binary(
     edition = "2024",
     deps = [
         ":reminders_service",
-        "//core/ffi:stub",
-    ],
+    ] + select({
+        "@platforms//os:osx": [],
+        "//conditions:default": ["//core/ffi:stub"],
+    }),
+    link_deps = select({
+        "@platforms//os:osx": ["//core/ffi:reminders_ffi"],
+        "//conditions:default": [],
+    }),
+    rustc_flags = select({
+        "@platforms//os:osx": [
+            "-Clink-arg=-Wl,-rpath,@executable_path/../Frameworks",
+        ],
+        "//conditions:default": [],
+    }),
 )
 
 rust_test(

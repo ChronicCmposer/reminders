@@ -16,7 +16,10 @@ def ring_native():
             "crypto/limbs/limbs.c",
             "crypto/mem.c",
             "crypto/poly1305/poly1305.c",
-        ] + native.glob(["pregenerated/*linux64.S"]),
+        ] + select({
+            "@platforms//os:osx": native.glob(["pregenerated/*ios64.S"]),
+            "//conditions:default": native.glob(["pregenerated/*linux64.S"]),
+        }),
         hdrs = native.glob([
             "crypto/**/*.h",
             "crypto/**/*.inl",
@@ -24,16 +27,26 @@ def ring_native():
             "pregenerated/ring_core_generated/*.h",
             "third_party/fiat/*.h",
         ]),
-        copts = [
-            "-fPIC",
-            "-fvisibility=hidden",
-            "-nostdlibinc",
-            "-std=c1x",
-        ],
-        defines = [
-            "NDEBUG",
-            "RING_CORE_NOSTDLIBINC=1",
-        ],
+        copts = select({
+            "@platforms//os:osx": [
+                "-fPIC",
+                "-fvisibility=hidden",
+                "-std=c1x",
+            ],
+            "//conditions:default": [
+                "-fPIC",
+                "-fvisibility=hidden",
+                "-nostdlibinc",
+                "-std=c1x",
+            ],
+        }),
+        defines = select({
+            "@platforms//os:osx": ["NDEBUG"],
+            "//conditions:default": [
+                "NDEBUG",
+                "RING_CORE_NOSTDLIBINC=1",
+            ],
+        }),
         includes = [
             "include",
             "pregenerated",

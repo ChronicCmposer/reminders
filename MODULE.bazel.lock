@@ -1385,7 +1385,7 @@
     },
     "//third_party/rmcp:rmcp-module-extension.bzl%rmcp": {
       "general": {
-        "bzlTransitiveDigest": "w/bz7X2vwN1zM4bkQMKJAM9nNKeVROQqTJwWqstWDsc=",
+        "bzlTransitiveDigest": "4nXeJqfO4sUGcV+hWIG80MLzpvDN3vc5c4SCAg/7ilo=",
         "usagesDigest": "I/P7cxzwARFL3KbfjsVSUx88KH3vKbeomxKl48qdNXo=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -2248,6 +2248,27 @@
             "repoRuleId": "@@//third_party/want:want-module-extension.bzl%_want_archive",
             "attributes": {
               "pin": "@@//third_party/want:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/workspace_tools:workspace_tools-module-extension.bzl%workspace_tools": {
+      "general": {
+        "bzlTransitiveDigest": "xi5BKaT82Hjk4NIRetvm5p5VwkSyYPvrKXQ2jPa6qBs=",
+        "usagesDigest": "IJyYToTLNDw8Mn38jkTO/pf7JhuYNTrrN8jteqQw7pM=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "workspace_tools_amd64": {
+            "repoRuleId": "@@//third_party/workspace_tools:workspace_tools-module-extension.bzl%_workspace_tools_archive",
+            "attributes": {
+              "pin": "@@//third_party/workspace_tools:pin_amd64.json"
+            }
+          },
+          "workspace_tools_arm64": {
+            "repoRuleId": "@@//third_party/workspace_tools:workspace_tools-module-extension.bzl%_workspace_tools_archive",
+            "attributes": {
+              "pin": "@@//third_party/workspace_tools:pin_arm64.json"
             }
           }
         }

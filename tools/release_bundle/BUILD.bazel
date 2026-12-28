@@ -1,0 +1,32 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_test")
+
+package(default_visibility = ["//visibility:public"])
+
+go_binary(
+    name = "release_bundle_tool",
+    srcs = [
+        "bundle.go",
+        "main.go",
+    ],
+    pure = "on",
+)
+
+go_binary(
+    name = "stage_release_bundle",
+    srcs = [
+        "bundle.go",
+        "main.go",
+    ],
+    data = ["//:release_bundle"],
+    pure = "on",
+)
+
+go_test(
+    name = "bundle_test",
+    size = "small",
+    srcs = [
+        "bundle.go",
+        "bundle_test.go",
+    ],
+    pure = "on",
+)

@@ -200,5 +200,5 @@ objc_darwin_dylib = rule(
             cfg = "exec",
         ),
     },
-    outputs = {"out": "%{name}.dylib"},
+    outputs = {"out": "lib%{name}.dylib"},
 )

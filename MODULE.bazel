@@ -596,3 +596,12 @@ use_repo(unicode_bidi, "unicode_bidi")
 url = use_extension("//third_party/url:url-module-extension.bzl", "url")
 url.archive(name = "url")
 use_repo(url, "url")
+
+workspace_tools = use_extension("//third_party/workspace_tools:workspace_tools-module-extension.bzl", "workspace_tools")
+workspace_tools.archive(name = "workspace_tools_amd64", pin = "//third_party/workspace_tools:pin_amd64.json")
+workspace_tools.archive(name = "workspace_tools_arm64", pin = "//third_party/workspace_tools:pin_arm64.json")
+use_repo(
+    workspace_tools,
+    "workspace_tools_amd64",
+    "workspace_tools_arm64",
+)

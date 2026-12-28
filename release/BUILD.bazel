@@ -1,0 +1,7 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "mac/Info.plist",
+    "mac/cc.cmposer.reminders-bridge.plist",
+    "mac/config.json",
+])

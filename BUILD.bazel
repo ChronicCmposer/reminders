@@ -1,0 +1,28 @@
+load("//rules:build_info.bzl", "build_info")
+load("//rules:release_bundle.bzl", "release_bundle")
+
+package(default_visibility = ["//visibility:public"])
+
+build_info(
+    name = "release_build_info",
+    out = "BUILD-INFO.provenance",
+)
+
+release_bundle(
+    name = "release_bundle",
+    build_info = ":release_build_info",
+    deploy = "//deploy:deploy",
+    linux_mcp = "//core/mcp:reminders_mcp",
+    mac_bridge = "//core/bridge:reminders_bridge",
+    mac_config = "//release:mac/config.json",
+    mac_dylib = "//core/ffi:reminders_ffi_dylib",
+    mac_info_plist = "//release:mac/Info.plist",
+    mac_launch_agent = "//release:mac/cc.cmposer.reminders-bridge.plist",
+    plugin = "//core:index.ts",
+)
+
+alias(
+    name = "stage_release_bundle",
+    actual = "//tools/release_bundle:stage_release_bundle",
+    visibility = ["//visibility:public"],
+)

@@ -306,3 +306,53 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6,
 - Evidence: `deploy_test` exercises `stage_macos` and `stage_linux` against temporary directories with a fake `--check` callback; no test runs the real `RemindersBridge.app/Contents/MacOS/reminders-bridge --check`, the printed keychain/`codesign`/`launchctl` commands, the LaunchAgent, or installation under `/data/reminders-bridge` and `/config/opencode/plugins/reminders-bridge` on the real host paths. `bazel test //deploy:all --jobs=1` passed (10 tests) and `bazel build //deploy:deploy --jobs=1` passed.
 - Description: Real macOS staging, the generated signing identity commands, live `--check` preflight output, and container-path installation remain unverified by hermetic tests.
 - Resolution or next step: verify with the staged bundle in Phase 11 acceptance (`~/Downloads/reminders-bridge/`); the temp-dir tests cover layout, idempotency, PKI preservation, `--force` guard, and modes.
+
+## Phase 10 — OpenCode plugin and release bundle — 2026-12-28
+
+### R10-01
+- Severity: Medium
+- Category: Packaging / Mac FFI linkage (R6-05 follow-up)
+- Status: fixed
+- Evidence: `core/bridge/BUILD.bazel` linked `//core/ffi:stub` on every platform, and `rules/objc_darwin.bzl` named dylibs without the `lib` prefix the linker expects. `core/bridge/BUILD.bazel` now selects the real dylib on `@platforms//os:osx` (stub only otherwise), `core/ffi/BUILD.bazel` emits `@rpath/libreminders_ffi_dylib.dylib` and exposes a `cc_import`, `objc_darwin_dylib` outputs `lib%{name}.dylib`, and the bridge adds `-Wl,-rpath,@executable_path/../Frameworks`. `bazel build --platforms=//platforms:macos_arm64 --jobs=1 //core/bridge:reminders_bridge` passed, and the Mach-O load commands show `@rpath/libreminders_ffi_dylib.dylib`; the release bundle places `libreminders_ffi_dylib.dylib` in `RemindersBridge.app/Contents/Frameworks/`.
+- Description: The Mac bridge could not resolve the Objective-C/ReminderKit shim when built for Darwin arm64 because it was linked against the Linux stub and the dylib name/install-name did not match the expected `lib` prefix.
+- Resolution or next step: the platform-selected link, `lib` output/install names, and `cc_import` are in place; this closes the deferred R6-05 linkage in the release bundle. Runtime validation on a real Mac remains Phase 11.
+
+### R10-02
+- Severity: Medium
+- Category: Build / Darwin cross-compile of ring and rmcp
+- Status: fixed
+- Evidence: macOS arm64 builds of the bridge failed while compiling pinned C/Rust dependencies: `ring_native` used Linux asm and `-nostdlibinc`/`RING_CORE_NOSTDLIBINC=1` on Darwin, and `rmcp` enabled reqwest/client features that pull the macOS `rustls_native_certs` path. `third_party/ring/overlays/ring_native.bzl` now selects `*ios64.S` and Apple-compatible compile flags for `@platforms//os:osx`; `third_party/rmcp/rmcp-module-extension.bzl` selects the client/reqwest feature set only on Linux and keeps the server features on other platforms. `bazel build --platforms=//platforms:macos_arm64 --jobs=1 //core/bridge:reminders_bridge` passed.
+- Description: The pinned ring and rmcp configuration only built on Linux, so the release bundle could not cross-compile the Mac bridge.
+- Resolution or next step: platform-selected C flags/asm and crate features unblock the Darwin bridge; the Linux `reminders-mcp` client keeps its full feature set. If a native macOS MCP client is later required, pin `security-framework` and related crates and re-enable its client features; the release bundle does not include `//core/mcp:reminders_mcp` for Darwin.
+
+### R10-03
+- Severity: Medium
+- Category: Build tooling / workspace status command after tests
+- Status: fixed
+- Evidence: After adding `build --workspace_status_command=./bazel-bin/third_party/workspace_tools/workspace_status`, `bazel test //tools/release_bundle:bundle_test` changed the `bazel-bin` convenience symlink to `bazel-out/aarch64-fastbuild-ST-2c5af747e1f8`, and the next `bazel build //:release_bundle` failed with `/bin/sh: bazel-bin/third_party/workspace_tools/workspace_status: No such file or directory` (workspace status exit 127). The workspace status path now uses the baseline output directory `./bazel-out/aarch64-fastbuild/bin/third_party/workspace_tools/workspace_status`, which remains materialized across test and build commands; `.bazelrc` keeps the bootstrap-compatible `workspace_status_command` wiring and `build:release` adds `--stamped --branch main`.
+- Description: The harness-style relative `bazel-bin` path is not stable across Bazel's test configuration symlink update, breaking workspace status on the build following a test run.
+- Resolution or next step: verified `bazel test //... --jobs=1 --test_output=errors` (20/20 passed) followed by `bazel build //:release_bundle --jobs=1` and `bazel run --jobs=1 //:stage_release_bundle` both succeed; the pinned v0.1.3 workspace-tools binary is built with the documented `/bin/true` bootstrap command.
+
+### R10-04
+- Severity: Low
+- Category: Build tooling / staged bundle file modes
+- Status: fixed
+- Evidence: Bazel action outputs are read-only (`0555`) and copying them directly into `/root/Downloads/reminders-bridge/` would have preserved non-writable modes. `tools/release_bundle/bundle.go` writes staging members with explicit modes (`0755` for executables/dylibs, `0644` for metadata/plugin) and `bundle_test.go` covers them. The staged tree was verified with `find /root/Downloads/reminders-bridge -type f -exec stat -c '%a %s %n' {} \;`: binaries `0755`, Mac metadata/plugin `0644`; `BUILD-INFO` lists all nine members with `sha256`.
+- Description: A staged release bundle must be writable/replaceable by the Mac and Linux deploy flows rather than inheriting Bazel's read-only output permissions.
+- Resolution or next step: staging now normalizes modes and the bundle test asserts the layout/modes; `bazel run --jobs=1 //:stage_release_bundle` succeeds and produces the expected tree.
+
+### R10-05
+- Severity: Info
+- Category: Build stamping / commit and build-time metadata
+- Status: deferred
+- Evidence: In the unstamped local build the staged `BUILD-INFO` contains `commit=0000000000000000000000000000000000000000` and a volatile `build_time` from Bazel's status files, while `bazel-out`/workspace-tools release stamping requires a clean tagged worktree and a configured remote (`workspace_status --stamped --branch main` currently reports no tag, dirty tree, no remote). `bazel build --workspace_status_command=/bin/true //third_party/workspace_tools:workspace_status` was run to bootstrap the status binary; `bazel run --jobs=1 //:stage_release_bundle` stamped the staged `BUILD-INFO` with all member sha256 values.
+- Description: The local container does not have the clean tagged git metadata or remote needed for real commit stamping, so the default `BUILD-INFO` commit is a placeholder even though the release configuration is wired.
+- Resolution or next step: build release bundles with `--config=release` from a clean annotated tag with a configured remote during release; the default placeholder is expected for local/development builds and is documented as such. Phase 11 manual acceptance should record the stamped `BUILD-INFO` from the Mac release build.
+
+### R10-06
+- Severity: Info
+- Category: Verification / Mac end-to-end and deploy check
+- Status: deferred
+- Evidence: `bazel test //... --jobs=1 --test_output=errors` passed (20 tests) and `bazel build //:release_bundle --jobs=1` / `bazel run --jobs=1 //:stage_release_bundle` passed; the staged `deploy-linux-arm64` was run from a temporary copy with synthetic `client/` fixtures and reported the five Linux installations with expected modes. The staged `deploy-darwin-arm64` was not executed on macOS, `reminders-bridge --check` on the Mac was not run, and `bazel build --platforms=//platforms:macos_arm64 --jobs=1 //core/mcp:reminders_mcp` still fails in the pinned `rustls_native_certs` macOS source (the release bundle uses the Linux `reminders-mcp` binary and the Mac bridge, not a Mac MCP client).
+- Description: Real macOS deployment, LaunchAgent loading, keychain/codesign flows, `--check`, and a live Bonjour/OpenCode plugin path remain untested in this Linux container; the Mac MCP cross-build is not part of the release bundle but is also not green.
+- Resolution or next step: perform the Phase 11 Mac acceptance checklist with the staged bundle; revisit the Mac client dependency chain only if a native Mac `reminders-mcp` is needed.
