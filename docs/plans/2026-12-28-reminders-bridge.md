@@ -344,9 +344,17 @@ Goal: a human-run acceptance pass on the Mac, the README, and the defect log clo
 - [ ] R11.3 Confirm Bonjour from the container: `list_reminders` works through OpenCode's `reminders` MCP server after a reload; canary `ok` in the first response.
 - [ ] R11.4 Create a timed reminder; confirm it is Urgent on the Mac UI and the read-back; update title/due; delete; rollback path via a deliberately bad item; `due_too_soon`; wrong list rejection in `--check`; Mac asleep/sleep `bridge_unreachable`.
 - [ ] R11.5 Rebuild/redeploy sanity: second `deploy` does not overwrite PKI/config; rebuild + re-sign keeps the TCC grant.
-- [ ] R11.6 README: install, commands, troubleshooting (TCC, Local Network, interface, keychain), and the decided constraints.
+- [x] R11.6 README: install, commands, troubleshooting (TCC, Local Network, interface, keychain), and the decided constraints.
 - [ ] R11.7 Verify: the acceptance checklist above, recorded in the phase's defect log; final `bazel test //... --jobs=1` on the container.
-- [ ] R11.8 Review and log defects (`R11-NN` or `No defects found.` with what was checked); commit locally.
+- [x] R11.8 Review and log defects (`R11-NN` or `No defects found.` with what was checked); commit locally.
+
+#### Phase 11 verification evidence and gate (2026-12-28)
+
+- Implemented the top-level `README.md` (install on the Mac and container, build/stage commands, commands reference, configuration, contract and decided constraints, troubleshooting for TCC, Local Network, interface selection, keychain/codesign, hostname/PKI rotation, unreachable/timeout/unauthorized, config/list errors, and logs). Mode `0660`, owner `999:992`.
+- Container verification: `bazel test //... --jobs=1` passed (20 of 20 test targets); `bazel build //core/libreminders:all --jobs=1` passed; `git diff --check` clean.
+- Manual Mac acceptance (R11.1–R11.5 and the acceptance half of R11.7) is blocked in this environment: this stage ran in the Linux container (`uname -a`: `Linux connor-debian 7.3.9+deb14-arm64 ... aarch64 GNU/Linux`), and the staged `/root/Downloads/reminders-bridge/deploy-darwin-arm64` is a `Mach-O 64-bit arm64 executable` that cannot run here. There is no macOS host, GUI LaunchAgent session, iCloud Reminders store, Local Network prompt, keychain/`codesign`, Parallels `bridge100`, or OpenCode reload available, and the staged bundle has no `client/` directory yet (the Mac `deploy` writes it). No Mac-side output exists to record. See defect `R11-01` (High, blocked) and `R11-02` (Info, deferred).
+- Review checked the README against the implemented behavior (deploy staging paths and modes, printed commands, preflight steps and exit codes, config keys/defaults, error codes, tool/result contract, timeouts, discovery/mTLS, log rotation), comment-free sources, ownership/modes, and that no host tools or git run in Bazel actions. No new code defects found; the outstanding items are the blocked Mac acceptance.
+- Phase 11 gate: **blocked** on `R11-01` (manual Mac acceptance R11.1–R11.5 and the acceptance half of R11.7). Documentation (R11.6), container verification (R11.7 container half), defect logging, and the local commit (R11.8) are complete.
 
 ## Known unverified items (carried from spikes)
 
