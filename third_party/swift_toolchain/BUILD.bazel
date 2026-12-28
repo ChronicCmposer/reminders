@@ -1,0 +1,41 @@
+package(default_visibility = ["//third_party:__pkg__"])
+
+exports_files(
+    [
+        "pin.json",
+        "swift_toolchain-module-extension.bzl",
+    ],
+    visibility = ["//third_party:__pkg__"],
+)
+
+exports_files(
+    [
+        "NOTICE",
+        "README.md",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "clang",
+    actual = "@swift_toolchain//:clang",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "llvm_objdump",
+    actual = "@swift_toolchain//:llvm_objdump",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "clang_resources",
+    actual = "@swift_toolchain//:clang_resources",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "clang_resource_marker",
+    actual = "@swift_toolchain//:clang_resource_marker",
+    visibility = ["//visibility:public"],
+)

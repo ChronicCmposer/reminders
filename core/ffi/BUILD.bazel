@@ -1,1 +1,19 @@
+load("//rules:objc_darwin.bzl", "objc_darwin_dylib")
+
 package(default_visibility = ["//visibility:public"])
+
+objc_darwin_dylib(
+    name = "smoke_dylib",
+    srcs = ["smoke.m"],
+    hdrs = ["smoke.h"],
+    sdk = "//third_party/puredarwin:sdk",
+    frameworks = [
+        "EventKit",
+        "Foundation",
+    ],
+    libraries = [
+        "System",
+        "objc",
+    ],
+    install_name = "@rpath/smoke_dylib.dylib",
+)

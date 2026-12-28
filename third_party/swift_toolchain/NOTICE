@@ -1,0 +1,11 @@
+The Swift 6.4.4 Linux aarch64 toolchain archive is licensed under the Apache
+License 2.0 with the Swift Runtime Library Exception; the bundled LLVM/clang
+tools are licensed under the Apache License 2.0 with LLVM Exceptions.
+
+Project:   https://github.com/swiftlang/swift
+Release:   https://www.swift.org/download/
+Archive:   https://download.swift.org/swift-6.4.4-release/ubuntu2404-aarch64/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-ubuntu24.04-aarch64.tar.gz
+SHA-256:   7c3c966b31d94e26f526cf47d930b2915f7c1019e1090a84051b02eae689c211
+
+The archive is fetched and verified at build time and is not committed to this
+repository.

@@ -1,0 +1,29 @@
+package(default_visibility = ["//third_party:__pkg__"])
+
+exports_files(
+    [
+        "pin.json",
+        "ubuntu_base-module-extension.bzl",
+    ],
+    visibility = ["//third_party:__pkg__"],
+)
+
+exports_files(
+    [
+        "NOTICE",
+        "README.md",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "loader",
+    actual = "@ubuntu_base//:loader",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "runtime_libs",
+    actual = "@ubuntu_base//:runtime_libs",
+    visibility = ["//visibility:public"],
+)

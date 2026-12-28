@@ -1,0 +1,11 @@
+The Ubuntu 24.04.5 base arm64 rootfs is distributed by Ubuntu
+(https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/) and contains
+packages under their respective upstream licenses (including GNU GPL/LGPL,
+MIT, BSD, and Apache-2.0 for glibc, zlib, libstdc++, and libgcc).
+
+Archive: https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-arm64.tar.gz
+SHA-256: a91d5a93010193712d346d761372b7c9db6dfcf093893161c64ca107f05914f2
+
+The archive is fetched and verified at build time and is not committed to this
+repository. It is used only as the loader and shared-library runtime for build
+tools; no code from it is linked into the target Mach-O output.
