@@ -1,5 +1,5 @@
 ---
-status: planned
+status: in_progress
 phase: 0
 updated: 2026-12-28
 ---
@@ -112,19 +112,28 @@ Git and repository rules:
 
 ## Phases
 
-### Phase 0: Repository and build bootstrap
+### Phase 0: Repository and build bootstrap [DONE]
 
 Goal: a Bazel workspace that builds and tests Rust on linux-arm64 with the pinned
 Rust 1.92.0 toolchain, the repo layout and conventions in place, the defect log open.
 
-- [ ] R0.1 `MODULE.bazel` following `hue-lights`: `rules_rs` 0.2.5 with Rust 1.92.0, edition 2024; `rules_cc` 0.2.29; `bazel_skylib` 1.9.2; `platforms` 1.1.0; `rules_pkg` 1.3.0; `llvm` 0.8.27 where the cross toolchain needs it.
-- [ ] R0.2 `.bazelrc` and `platforms/BUILD.bazel` (host `linux_aarch64`, `macos_arm64` as needed).
-- [ ] R0.3 Directory layout: `src/core` (reminders-core), `src/ffi` (C ABI, ObjC, stub), `src/mac` (reminders-bridge), `src/linux` (reminders-mcp), `src/deploy`, `src/plugin`, `third_party/`, `rules/`, `tools/`, `docs/`.
-- [ ] R0.4 `AGENTS.md` with the conventions from this plan (ownership, comment-free sources, no WORKSPACE, Bazel-only actions, phase protocol, commit/no-push rules).
-- [ ] R0.5 `docs/defects/2026-12-28-reminders-bridge.md` with the entry format header.
-- [ ] R0.6 A smoke Rust library + test in `src/core`.
-- [ ] R0.7 Verify: `bazel test //... --jobs=1`; `bazel build //src/core:...`.
-- [ ] R0.8 Review and log defects (`R0-NN` or `No defects found.` with what was checked); commit locally.
+- [x] R0.1 `MODULE.bazel` following `hue-lights`: `rules_rs` 0.2.5 with Rust 1.92.0, edition 2024; `rules_cc` 0.2.29; `bazel_skylib` 1.9.2; `platforms` 1.1.0; `rules_pkg` 1.3.0; `llvm` 0.8.27 where the cross toolchain needs it.
+- [x] R0.2 `.bazelrc` and `platforms/BUILD.bazel` (host `linux_aarch64`, `macos_arm64` as needed).
+- [x] R0.3 Directory layout: `src/core` (reminders-core), `src/ffi` (C ABI, ObjC, stub), `src/mac` (reminders-bridge), `src/linux` (reminders-mcp), `src/deploy`, `src/plugin`, `third_party/`, `rules/`, `tools/`, `docs/`.
+- [x] R0.4 `AGENTS.md` with the conventions from this plan (ownership, comment-free sources, no WORKSPACE, Bazel-only actions, phase protocol, commit/no-push rules).
+- [x] R0.5 `docs/defects/2026-12-28-reminders-bridge.md` with the entry format header.
+- [x] R0.6 A smoke Rust library + test in `src/core`.
+- [x] R0.7 Verify: `bazel test //... --jobs=1`; `bazel build //src/core:all`.
+- [x] R0.8 Review and log defects (`R0-NN` or `No defects found.` with what was checked); commit locally.
+
+#### Phase 0 verification evidence (2026-12-28)
+
+- Created the bzlmod workspace: `MODULE.bazel` with `rules_cc` 0.2.29, `bazel_skylib` 1.9.2, `platforms` 1.1.0, `rules_pkg` 1.3.0, `llvm` 0.8.27, and `rules_rs` 0.2.5 (Rust 1.92.0, edition 2024 toolchain), plus the LLVM Linux aarch64 cc toolchain registration; `.bazelrc`, `.bazelversion` (9.3.3), `.bazelignore`; `platforms/BUILD.bazel` with `linux_aarch64` and `macos_arm64`.
+- Created the directory layout packages (`src/core`, `src/ffi`, `src/mac`, `src/linux`, `src/deploy`, `src/plugin`, `third_party`, `rules`, `tools`), `AGENTS.md` with the repository conventions, and `docs/defects/2026-12-28-reminders-bridge.md` with the defect entry format.
+- Added the smoke Rust library `//src/core:reminders_core` and integration test `//src/core:smoke_test` in `src/core`.
+- `bazel test //... --jobs=1` passed (`//src/core:smoke_test` PASSED; uncached `--nocache_test_results --test_output=errors` run: `Executed 1 out of 1 test: 1 test passes.`).
+- `bazel build //src/core:all` passed (`Build completed successfully, 2 total actions` after the initial 2,260-action toolchain build). The original `//src/core:...` pattern was invalid Bazel syntax (`R0-01`) and was corrected in both plan copies to `//src/core:all`.
+- Review checked comment-free sources, ownership/modes (`999:992`, directories `0770`, files `0660`), no `WORKSPACE` file, no host tools in Bazel actions, and `git diff --check`; defect log `R0-01` Low fixed and `R0-02` Medium fixed; no open Critical or High defect. Phase 0 gate: passed.
 
 ### Phase 1: Darwin Objective-C cross toolchain and PureDarwin pins
 

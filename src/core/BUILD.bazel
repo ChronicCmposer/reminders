@@ -1,0 +1,21 @@
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "reminders_core",
+    srcs = ["src/lib.rs"],
+    crate_name = "reminders_core",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+)
+
+rust_test(
+    name = "smoke_test",
+    srcs = ["tests/smoke_test.rs"],
+    crate_name = "smoke_test",
+    crate_root = "tests/smoke_test.rs",
+    edition = "2024",
+    deps = [":reminders_core"],
+)

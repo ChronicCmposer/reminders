@@ -1,0 +1,7 @@
+common --color=yes
+test --test_output=errors
+
+try-import %workspace%/.bazelrc.user
+
+build --platforms=//platforms:linux_aarch64
+build --extra_execution_platforms=//platforms:linux_aarch64
