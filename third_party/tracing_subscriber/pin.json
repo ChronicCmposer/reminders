@@ -1,0 +1,11 @@
+{
+  "name": "tracing_subscriber",
+  "version": "0.3.24",
+  "upstream": "https://static.crates.io/crates/tracing-subscriber/tracing-subscriber-0.3.24.crate",
+  "sha256": "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "tracing-subscriber-0.3.24.crate",
+  "source_only": true,
+  "strip_prefix": "tracing-subscriber-0.3.24",
+  "license": "MIT"
+}

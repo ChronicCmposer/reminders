@@ -193,3 +193,45 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4
 - Evidence: generated server certificates contain SANs `DNS:<LocalHostName>.local` and `DNS:*.local` as required, but rustls-webpki's wildcard name validation requires at least two labels after the wildcard label, so a client handshake for `Other-Mac.local` against a `Test-Mac` certificate fails with `certificate not valid for name "Other-Mac.local"; certificate is only valid for DnsName("Test-Mac.local") or DnsName("*.local")`. `pki_test` and `tls_test` assert that the exact `<LocalHostName>.local` name validates.
 - Description: The plan's rationale that the `*.local` SAN survives local hostname churn does not hold under rustls-webpki; only the exact `<LocalHostName>.local` SAN is accepted by the rustls client.
 - Resolution or next step: keep `*.local` in the certificate as required by R5.1 and verify with the SRV target hostname. If the Mac's LocalHostName changes, the server certificate must be reissued with the new hostname (deploy/rotation behavior to be decided in Phase 9/11), or a custom verifier would be required; not blocking Phase 6.
+
+## Phase 6 — Mac bridge: MCP server (rmcp), logging, wiring — 2026-12-28
+
+### R6-01
+- Severity: Medium
+- Category: Build / rmcp feature resolution
+- Status: fixed
+- Evidence: `bazel build @rmcp//:rmcp --jobs=1` failed with `unresolved import super::common::client_side_sse` and missing `mcp_headers` functions; `rmcp` `crate_features` listed `transport-streamable-http-client` without the `client-side-sse` feature that resolves it under Cargo.
+- Description: The Bazel pin declared the high-level rmcp transport features but omitted the flattened `client-side-sse` feature, so the HTTP client transport did not compile.
+- Resolution or next step: added `client-side-sse` to `third_party/rmcp/rmcp-module-extension.bzl` `crate_features` alongside `client` used by the in-process rmcp client test; `@rmcp//:rmcp` builds and `bazel test //core/bridge:mcp_tests --jobs=1` passes.
+
+### R6-02
+- Severity: Low
+- Category: Logging / error handling and file security
+- Status: fixed
+- Evidence: `SizeCappedWriter::new`, `rotate`, and `open_log_file` used `let _ =` for `set_permissions`, `flush`, and rotated-file removal, so a permission failure could leave a log file at a default umask or silently stop truncating old logs.
+- Description: Log setup and rotation swallowed filesystem errors.
+- Resolution or next step: `set_permissions` and `flush` propagate errors, numbered-file removal ignores only `NotFound`, and `logging_test` verifies 0600 files, 0700 directory, rotation, and flush on drop.
+
+### R6-03
+- Severity: Low
+- Category: Testing / log-string assertion
+- Status: fixed
+- Evidence: initial `mcp_test` asserted that the recording `LogSink` contained `tool=create_reminders`, coupling the test to an internal log format.
+- Description: The test asserted on log text instead of observable tool results.
+- Resolution or next step: removed the log-string assertion; the test asserts the structured tool result and backend state; `bazel test //core/bridge:mcp_tests --jobs=1` passes.
+
+### R6-04
+- Severity: Info
+- Category: Concurrency / ref memo under concurrent MCP calls
+- Status: deferred
+- Evidence: `Service::create_item` checks `ref_memo`, reads the backend list, creates, then inserts under separate mutex locks; the MCP server now serves concurrent requests so two create calls with the same `ref` can still both create, and memo entries are unbounded (revisit of R4-03).
+- Description: The ref memo is not single-flight and has no size bound under concurrent tool calls.
+- Resolution or next step: accepted for Phase 6 because the bridge has a single OpenCode client and the plan has no concurrency requirement; add per-ref single-flight or bounded memo behavior if the client starts issuing parallel creates.
+
+### R6-05
+- Severity: Info
+- Category: Packaging / Mac FFI linkage
+- Status: deferred
+- Evidence: `core/bridge/BUILD.bazel` links `reminders_bridge` to `//core/ffi:stub` in the container build; no macOS Rust target or dylib link selection is wired in Phase 6, and the README records that the link is wired with the release bundle.
+- Description: The Mac build still needs to link `//core/ffi:reminders_ffi_dylib` instead of the Linux stub.
+- Resolution or next step: wire the Mac FFI link when the release bundle cross-builds the Mac binary in Phase 10; the container verification build and all Linux tests use the stub.

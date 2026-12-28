@@ -66,6 +66,9 @@ rust_library(
     name = "time",
     srcs = glob(["src/**/*.rs"]),
     crate_features = [
+        "alloc",
+        "formatting",
+        "parsing",
         "std",
     ],
     crate_name = "time",

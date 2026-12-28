@@ -77,11 +77,14 @@ impl Canary {
         let checked_at = now.to_string();
         let outcome = canary_due_text(now).and_then(|due| self.execute(&due));
         let result = match outcome {
-            Ok(()) => CanaryResult {
-                ok: true,
-                checked_at,
-                error: None,
-            },
+            Ok(()) => {
+                self.log.info(&format!("canary ok checked_at={checked_at}"));
+                CanaryResult {
+                    ok: true,
+                    checked_at,
+                    error: None,
+                }
+            }
             Err(message) => {
                 self.log.error(&format!("canary failed: {message}"));
                 CanaryResult {

@@ -68,7 +68,11 @@ package(default_visibility = ["//visibility:public"])
 rust_library(
     name = "serde_json",
     srcs = glob(["src/**/*.rs"]),
-    crate_features = ["std"],
+    crate_features = [
+        "alloc",
+        "default",
+        "std",
+    ],
     crate_name = "serde_json",
     crate_root = "src/lib.rs",
     edition = "2021",

@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "thread_local-module-extension.bzl",
+])
+
+alias(
+    name = "thread_local",
+    actual = "@thread_local//:thread_local",
+)

@@ -273,6 +273,36 @@
   },
   "selectedYankedVersions": {},
   "moduleExtensions": {
+    "//third_party/async_trait:async_trait-module-extension.bzl%async_trait": {
+      "general": {
+        "bzlTransitiveDigest": "fdncegFJfj3YpmWclIjegH3z/yBsnburxom0DM8yVBs=",
+        "usagesDigest": "MK2HY0PbjN6poSGslzytni2e4csnHkOo/ozuFek9XEQ=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "async_trait": {
+            "repoRuleId": "@@//third_party/async_trait:async_trait-module-extension.bzl%_async_trait_archive",
+            "attributes": {
+              "pin": "@@//third_party/async_trait:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/atomic_waker:atomic_waker-module-extension.bzl%atomic_waker": {
+      "general": {
+        "bzlTransitiveDigest": "mkSmhv3ZCdibXXzHLlJEYb8ZpiLsiMrtA56/3H/AZu0=",
+        "usagesDigest": "gwzZszHM8qbsCtlMiGhMGk25Fy5X7+xKeIOu4KjLZc0=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "atomic_waker": {
+            "repoRuleId": "@@//third_party/atomic_waker:atomic_waker-module-extension.bzl%_atomic_waker_archive",
+            "attributes": {
+              "pin": "@@//third_party/atomic_waker:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/base64:base64-module-extension.bzl%base64": {
       "general": {
         "bzlTransitiveDigest": "Uva6asTdfqVYmzINezMPoep/prC3WZPIr/FOPQZgmAc=",
@@ -318,6 +348,96 @@
         }
       }
     },
+    "//third_party/chacha20:chacha20-module-extension.bzl%chacha20": {
+      "general": {
+        "bzlTransitiveDigest": "+l7xQnH3Lqwp0yu+3PA70m83xr/sd4JGdEpxEmRLp+A=",
+        "usagesDigest": "fh7g+5sKfwsB7V7EsVy/ihH5TTaG5kZ4P320+EALClk=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "chacha20": {
+            "repoRuleId": "@@//third_party/chacha20:chacha20-module-extension.bzl%_chacha20_archive",
+            "attributes": {
+              "pin": "@@//third_party/chacha20:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/crossbeam_channel:crossbeam_channel-module-extension.bzl%crossbeam_channel": {
+      "general": {
+        "bzlTransitiveDigest": "5zNILUlZTjJ3QBcZTfiqn7uLCpahe+7O9XphYsirE0o=",
+        "usagesDigest": "WE3Xkb4q7wEsm3zK/rIpvIFfyTCIu1YMads1UVkRw6c=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "crossbeam_channel": {
+            "repoRuleId": "@@//third_party/crossbeam_channel:crossbeam_channel-module-extension.bzl%_crossbeam_channel_archive",
+            "attributes": {
+              "pin": "@@//third_party/crossbeam_channel:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/crossbeam_utils:crossbeam_utils-module-extension.bzl%crossbeam_utils": {
+      "general": {
+        "bzlTransitiveDigest": "oq1mDymFiChazd8pZzNbJ0ntZS18fBMAwHCl3n/WKH4=",
+        "usagesDigest": "ckMCbuWw0wizxdlHOoOSA67HPXKmiowJsjeg5Xymt90=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "crossbeam_utils": {
+            "repoRuleId": "@@//third_party/crossbeam_utils:crossbeam_utils-module-extension.bzl%_crossbeam_utils_archive",
+            "attributes": {
+              "pin": "@@//third_party/crossbeam_utils:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/darling:darling-module-extension.bzl%darling": {
+      "general": {
+        "bzlTransitiveDigest": "CvlKwipe30hXu4LKZuyEdTw8Iof3RhYyw84s+0AiMwg=",
+        "usagesDigest": "OyJ9CC58NcYnMaVLCtoTjRjp+u3qrZDLmCPVQyYBro8=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "darling": {
+            "repoRuleId": "@@//third_party/darling:darling-module-extension.bzl%_darling_archive",
+            "attributes": {
+              "pin": "@@//third_party/darling:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/darling_core:darling_core-module-extension.bzl%darling_core": {
+      "general": {
+        "bzlTransitiveDigest": "H3pXByWvwN3S3KEZPCdZIg69hFcr+HZHvDbMj5OwwEk=",
+        "usagesDigest": "R1UORi4SUK9uDCHW/sFJgMO31eFgGRxQMQMEIxu+hbQ=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "darling_core": {
+            "repoRuleId": "@@//third_party/darling_core:darling_core-module-extension.bzl%_darling_core_archive",
+            "attributes": {
+              "pin": "@@//third_party/darling_core:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/darling_macro:darling_macro-module-extension.bzl%darling_macro": {
+      "general": {
+        "bzlTransitiveDigest": "INwG9C0sLXaiFIZLxa5y0F2ATkCDWDtAAhJseQR0ZmQ=",
+        "usagesDigest": "3+VzqgHcPHcP+8kH8IhZL646aq1Y1nQfPNQogzu4fBY=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "darling_macro": {
+            "repoRuleId": "@@//third_party/darling_macro:darling_macro-module-extension.bzl%_darling_macro_archive",
+            "attributes": {
+              "pin": "@@//third_party/darling_macro:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/deranged:deranged-module-extension.bzl%deranged": {
       "general": {
         "bzlTransitiveDigest": "1SrpGFFdgsKnTBLFbWBroTbiiy2+ihsiJ1o1lPQyaLQ=",
@@ -348,6 +468,156 @@
         }
       }
     },
+    "//third_party/equivalent:equivalent-module-extension.bzl%equivalent": {
+      "general": {
+        "bzlTransitiveDigest": "MDhmDXua7kGweSQ3N2Z0577TKECKMq7XjCVPg7Vycls=",
+        "usagesDigest": "47Smc89IeFY9RyBiPk+7ArtWlbuRP3+SUUGM8A19czg=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "equivalent": {
+            "repoRuleId": "@@//third_party/equivalent:equivalent-module-extension.bzl%_equivalent_archive",
+            "attributes": {
+              "pin": "@@//third_party/equivalent:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures:futures-module-extension.bzl%futures": {
+      "general": {
+        "bzlTransitiveDigest": "l6/HWRtXXsv/LgT/p+HyVU5BWOVx+9oJhSxkNHFjbjw=",
+        "usagesDigest": "kaN0XGKKC7Qm6UXVhK70t4cDXLNNfIp/+6Z8U5I5inE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures": {
+            "repoRuleId": "@@//third_party/futures:futures-module-extension.bzl%_futures_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_channel:futures_channel-module-extension.bzl%futures_channel": {
+      "general": {
+        "bzlTransitiveDigest": "vkpR1cx9H5ZRbtWT8s79eH0EhBI6m3HiheBJm/rAI5E=",
+        "usagesDigest": "ioCLlnwvtsBVK8T8XDRcBEgg9hvP1HtpgkS7f2Neqfk=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_channel": {
+            "repoRuleId": "@@//third_party/futures_channel:futures_channel-module-extension.bzl%_futures_channel_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_channel:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_core:futures_core-module-extension.bzl%futures_core": {
+      "general": {
+        "bzlTransitiveDigest": "WfG1FbIz8nbazzW+j+FP/bLuqjzkZ+YHw5NVSIsUWb0=",
+        "usagesDigest": "2Yv/TsyCqPQktje3QtaCjCkwAMfqzJfwTR7nAPvKe+Y=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_core": {
+            "repoRuleId": "@@//third_party/futures_core:futures_core-module-extension.bzl%_futures_core_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_core:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_executor:futures_executor-module-extension.bzl%futures_executor": {
+      "general": {
+        "bzlTransitiveDigest": "Iv9IXlPFgawvOFpsahf+PrSghekh+YdNXFNWq/Z7v+k=",
+        "usagesDigest": "jDdOqFr2r+uumJVwkHkwZZTLZaT3TK1OWh3inrrWLZ8=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_executor": {
+            "repoRuleId": "@@//third_party/futures_executor:futures_executor-module-extension.bzl%_futures_executor_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_executor:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_io:futures_io-module-extension.bzl%futures_io": {
+      "general": {
+        "bzlTransitiveDigest": "J+dL8BC/O5iE30Ev4gIOO024LJYdZdLfRYyRMkWDDtQ=",
+        "usagesDigest": "I6vIP7TXYc65KRAPYGuPWg6hOoOrcXDJ7BPjVGhqcps=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_io": {
+            "repoRuleId": "@@//third_party/futures_io:futures_io-module-extension.bzl%_futures_io_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_io:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_macro:futures_macro-module-extension.bzl%futures_macro": {
+      "general": {
+        "bzlTransitiveDigest": "Lm2PWKXSmhZs7XlntmDmeQYvVE5l5nRB/2CW0pLMwt0=",
+        "usagesDigest": "SDMw/kFfpTZKlnhTUQ8Fw4SW5Oevj5z9rJhc9HeLQsw=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_macro": {
+            "repoRuleId": "@@//third_party/futures_macro:futures_macro-module-extension.bzl%_futures_macro_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_macro:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_sink:futures_sink-module-extension.bzl%futures_sink": {
+      "general": {
+        "bzlTransitiveDigest": "f43m6SMA+HUiYPMMGDp2sUlzoHh3v2d6OzQiwiTYlII=",
+        "usagesDigest": "MOIj0zlNVFGLoN/FkltwhsGAk9SWXJuTzv2CTBPB8Mk=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_sink": {
+            "repoRuleId": "@@//third_party/futures_sink:futures_sink-module-extension.bzl%_futures_sink_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_sink:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_task:futures_task-module-extension.bzl%futures_task": {
+      "general": {
+        "bzlTransitiveDigest": "N39RVhhslxfaFuJEEXnBQRmD6NVYMQZZSLdcJad0S4M=",
+        "usagesDigest": "rZtBtTPHvQQyHwbspUlgVQpONjCacQDhST/BEO7MhCg=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_task": {
+            "repoRuleId": "@@//third_party/futures_task:futures_task-module-extension.bzl%_futures_task_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_task:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/futures_util:futures_util-module-extension.bzl%futures_util": {
+      "general": {
+        "bzlTransitiveDigest": "6nKsSJAE2J85oaGlqqJhvnd2Benfid5/DZwPEqXRbQw=",
+        "usagesDigest": "iQ7xAGgDpxRHVEoX68TPN5QGeRrkvzowgyQGYL1EyYE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "futures_util": {
+            "repoRuleId": "@@//third_party/futures_util:futures_util-module-extension.bzl%_futures_util_archive",
+            "attributes": {
+              "pin": "@@//third_party/futures_util:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/getrandom:getrandom-module-extension.bzl%getrandom": {
       "general": {
         "bzlTransitiveDigest": "urBt0m6QIEHxvOnM+EkKCc0htIhb7Sff1yl5H1zpotM=",
@@ -358,6 +628,171 @@
             "repoRuleId": "@@//third_party/getrandom:getrandom-module-extension.bzl%_getrandom_archive",
             "attributes": {
               "pin": "@@//third_party/getrandom:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/getrandom_04:getrandom_04-module-extension.bzl%getrandom_04": {
+      "general": {
+        "bzlTransitiveDigest": "ookRpeo5o1ig+2eHrpIQj24NFaqv1Lfbf32SyAv2/nY=",
+        "usagesDigest": "11NSowTKwiUwdI6jWTgXI4c4GcjuqxZ1LXKTjixADqo=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "getrandom_04": {
+            "repoRuleId": "@@//third_party/getrandom_04:getrandom_04-module-extension.bzl%_getrandom_04_archive",
+            "attributes": {
+              "pin": "@@//third_party/getrandom_04:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/hashbrown:hashbrown-module-extension.bzl%hashbrown": {
+      "general": {
+        "bzlTransitiveDigest": "Gz2urSwKUDrz6YXyWVUgVScI38/MKIPzAC0KoYdmaT8=",
+        "usagesDigest": "3MyOX+z0NrrUDEortoHr7tlAzopPnyKsxMEK8fzDxho=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "hashbrown": {
+            "repoRuleId": "@@//third_party/hashbrown:hashbrown-module-extension.bzl%_hashbrown_archive",
+            "attributes": {
+              "pin": "@@//third_party/hashbrown:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/http:http-module-extension.bzl%http": {
+      "general": {
+        "bzlTransitiveDigest": "pBQ2VDdm302aIJYlLRFoLtchDWYlQGZEYFKK16U4DEk=",
+        "usagesDigest": "t489FiKwZE/qHnOhr+/RD1UXXIsxEuJkLagYJs2MVTY=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "http": {
+            "repoRuleId": "@@//third_party/http:http-module-extension.bzl%_http_archive",
+            "attributes": {
+              "pin": "@@//third_party/http:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/http_body:http_body-module-extension.bzl%http_body": {
+      "general": {
+        "bzlTransitiveDigest": "UfktIkvMFOqRLFhdce6GqiJuWDGw4fKvsaYNaJG4zkM=",
+        "usagesDigest": "WpmlSOX9ry6GggGdkdV63iaBympCtnouWMwjJbS80xU=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "http_body": {
+            "repoRuleId": "@@//third_party/http_body:http_body-module-extension.bzl%_http_body_archive",
+            "attributes": {
+              "pin": "@@//third_party/http_body:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/http_body_util:http_body_util-module-extension.bzl%http_body_util": {
+      "general": {
+        "bzlTransitiveDigest": "S9MrNuVi1jD64V1UiH84gVmtki1GJUfyg1OoSS6inxk=",
+        "usagesDigest": "qPEEW++INNuUDO0Wzz6+90MsnMxcsdqyMbZgmvVHIto=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "http_body_util": {
+            "repoRuleId": "@@//third_party/http_body_util:http_body_util-module-extension.bzl%_http_body_util_archive",
+            "attributes": {
+              "pin": "@@//third_party/http_body_util:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/httparse:httparse-module-extension.bzl%httparse": {
+      "general": {
+        "bzlTransitiveDigest": "FJ/o3huXqTF5spYwSBv8x9b/JhGbZzqV3L4DBS9LaZc=",
+        "usagesDigest": "MZ9WGp+epyXNe8NO0JzOllHo+KtagMGsELZrsHW2LkM=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "httparse": {
+            "repoRuleId": "@@//third_party/httparse:httparse-module-extension.bzl%_httparse_archive",
+            "attributes": {
+              "pin": "@@//third_party/httparse:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/httpdate:httpdate-module-extension.bzl%httpdate": {
+      "general": {
+        "bzlTransitiveDigest": "fcrN/0VG85Yj/M0VI9fi4QH0fJafVPzo7uVh5+gzYus=",
+        "usagesDigest": "LU8vW96TeNBEZEP90FBgolZX2Wpqo15pToJKB+YNQEw=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "httpdate": {
+            "repoRuleId": "@@//third_party/httpdate:httpdate-module-extension.bzl%_httpdate_archive",
+            "attributes": {
+              "pin": "@@//third_party/httpdate:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/hyper:hyper-module-extension.bzl%hyper": {
+      "general": {
+        "bzlTransitiveDigest": "/CD/Nm8UkBLpg5KrSvXtCUpEFq9gxx317p74KfAHGDE=",
+        "usagesDigest": "qyhBgqBH1wqg0KvxSOFoUZ4Rx67VJ5A9PVpTkiVlX8c=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "hyper": {
+            "repoRuleId": "@@//third_party/hyper:hyper-module-extension.bzl%_hyper_archive",
+            "attributes": {
+              "pin": "@@//third_party/hyper:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/hyper_util:hyper_util-module-extension.bzl%hyper_util": {
+      "general": {
+        "bzlTransitiveDigest": "JzJxuoyzgbuBx+xQ+YfsqQe8XVBCA78MoVzh0qHq/q8=",
+        "usagesDigest": "ja62CmEna4dWh6qkCMT6as3QqpVM1UDEkl4QXjqyL8U=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "hyper_util": {
+            "repoRuleId": "@@//third_party/hyper_util:hyper_util-module-extension.bzl%_hyper_util_archive",
+            "attributes": {
+              "pin": "@@//third_party/hyper_util:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/ident_case:ident_case-module-extension.bzl%ident_case": {
+      "general": {
+        "bzlTransitiveDigest": "MvYgi6V9HI6Qh9ygfXM+p2Pz3VZLH1xbgm8SD4JFN/w=",
+        "usagesDigest": "XhL4xWnTzCn9EieQet1QlbW70mhtWC7R8iCFnYgYXgY=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "ident_case": {
+            "repoRuleId": "@@//third_party/ident_case:ident_case-module-extension.bzl%_ident_case_archive",
+            "attributes": {
+              "pin": "@@//third_party/ident_case:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/indexmap:indexmap-module-extension.bzl%indexmap": {
+      "general": {
+        "bzlTransitiveDigest": "YTY4G5tPGAU3BPMvJ5NmF7Fz4UT5Ai+iBMDACbmw7PE=",
+        "usagesDigest": "zLuS+Nb5NAPkpgA68QRnnlnuruxyfhSxvDUZuh3p6cE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "indexmap": {
+            "repoRuleId": "@@//third_party/indexmap:indexmap-module-extension.bzl%_indexmap_archive",
+            "attributes": {
+              "pin": "@@//third_party/indexmap:pin.json"
             }
           }
         }
@@ -403,6 +838,21 @@
             "repoRuleId": "@@//third_party/jiff_core:jiff_core-module-extension.bzl%_jiff_core_archive",
             "attributes": {
               "pin": "@@//third_party/jiff_core:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/lazy_static:lazy_static-module-extension.bzl%lazy_static": {
+      "general": {
+        "bzlTransitiveDigest": "PrwvB1kbS1kd0k4tVVFHbShLnXqagoSWh4Xt/ph/ZSY=",
+        "usagesDigest": "1i4eXbCsj2NdkMnYEepyRcyI2QOkDh3jKL/HrJ6WheQ=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "lazy_static": {
+            "repoRuleId": "@@//third_party/lazy_static:lazy_static-module-extension.bzl%_lazy_static_archive",
+            "attributes": {
+              "pin": "@@//third_party/lazy_static:pin.json"
             }
           }
         }
@@ -483,6 +933,21 @@
         }
       }
     },
+    "//third_party/pastey:pastey-module-extension.bzl%pastey": {
+      "general": {
+        "bzlTransitiveDigest": "AWTzN/abkyqF9K/O7RnScXrYpQlrlWPaqGMIuxF4l/0=",
+        "usagesDigest": "3b0jHSXhVYXgUtqpESAzzVo4BupQCx8cXZqmuQRzTp4=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "pastey": {
+            "repoRuleId": "@@//third_party/pastey:pastey-module-extension.bzl%_pastey_archive",
+            "attributes": {
+              "pin": "@@//third_party/pastey:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/pem:pem-module-extension.bzl%pem": {
       "general": {
         "bzlTransitiveDigest": "OdiGIkgSPo/bHmdgKn+e1D7zO39MUPv0xZ6USmp9H+A=",
@@ -493,6 +958,21 @@
             "repoRuleId": "@@//third_party/pem:pem-module-extension.bzl%_pem_archive",
             "attributes": {
               "pin": "@@//third_party/pem:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/percent_encoding:percent_encoding-module-extension.bzl%percent_encoding": {
+      "general": {
+        "bzlTransitiveDigest": "KONjQ97n0Fn0eEkvRlxMwPLWr3Uba2z9BSQO2blfikE=",
+        "usagesDigest": "qNUBsVdZQeveHnhnzBaKpjhOBZr8/+OLxfq1OyC7vo4=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "percent_encoding": {
+            "repoRuleId": "@@//third_party/percent_encoding:percent_encoding-module-extension.bzl%_percent_encoding_archive",
+            "attributes": {
+              "pin": "@@//third_party/percent_encoding:pin.json"
             }
           }
         }
@@ -558,6 +1038,36 @@
         }
       }
     },
+    "//third_party/rand:rand-module-extension.bzl%rand": {
+      "general": {
+        "bzlTransitiveDigest": "Be0ajsjRuGpRmwW3yunzO9zY7OYITeMRRnbb2dlDWMs=",
+        "usagesDigest": "FxC0t/ePDlrRIEVhB/Rdx29pzsjwsGbaS/hPBnifdYM=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "rand": {
+            "repoRuleId": "@@//third_party/rand:rand-module-extension.bzl%_rand_archive",
+            "attributes": {
+              "pin": "@@//third_party/rand:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/rand_core:rand_core-module-extension.bzl%rand_core": {
+      "general": {
+        "bzlTransitiveDigest": "2V0nhtBoXeGvTCaIwVIFh3lIVbtrVCifDpAKJ/R9S5M=",
+        "usagesDigest": "nN6+PzcW6qpyFGByaui9QcBaEPPDUq6tlb2XbLp2vTw=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "rand_core": {
+            "repoRuleId": "@@//third_party/rand_core:rand_core-module-extension.bzl%_rand_core_archive",
+            "attributes": {
+              "pin": "@@//third_party/rand_core:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/rcgen:rcgen-module-extension.bzl%rcgen": {
       "general": {
         "bzlTransitiveDigest": "f2kvoMV5jaU7HhgMQEH2F6MVZ8Y0oKE4aN9C0zEopIg=",
@@ -613,6 +1123,36 @@
             "repoRuleId": "@@//third_party/ring:ring-module-extension.bzl%_ring_archive",
             "attributes": {
               "pin": "@@//third_party/ring:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/rmcp:rmcp-module-extension.bzl%rmcp": {
+      "general": {
+        "bzlTransitiveDigest": "XizS/KX+9SgppQgSq7+XPiaXkY7Axae6v6iTVvECjoI=",
+        "usagesDigest": "I/P7cxzwARFL3KbfjsVSUx88KH3vKbeomxKl48qdNXo=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "rmcp": {
+            "repoRuleId": "@@//third_party/rmcp:rmcp-module-extension.bzl%_rmcp_archive",
+            "attributes": {
+              "pin": "@@//third_party/rmcp:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/rmcp_macros:rmcp_macros-module-extension.bzl%rmcp_macros": {
+      "general": {
+        "bzlTransitiveDigest": "mczUrdCi3IA36P4yEUskXooJ4Ulcs+EcWcpTuHmPonU=",
+        "usagesDigest": "fzQeSYLwtX25jJxaN6pPlg46/qw5qSDi2+39yLGKBdI=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "rmcp_macros": {
+            "repoRuleId": "@@//third_party/rmcp_macros:rmcp_macros-module-extension.bzl%_rmcp_macros_archive",
+            "attributes": {
+              "pin": "@@//third_party/rmcp_macros:pin.json"
             }
           }
         }
@@ -695,7 +1235,7 @@
     },
     "//third_party/serde:serde-module-extension.bzl%serde": {
       "general": {
-        "bzlTransitiveDigest": "PrOh/WdBbURNMXBfhXHjKiS8ECXq4P93XEbSfd1m3eQ=",
+        "bzlTransitiveDigest": "RcrWsXtd0rrlbKOt+ZIMCr0nyvbtGNDPBzdoydWpapY=",
         "usagesDigest": "Txbwh7yGwkSRKQGq6C6EQ5e/feU67JTHDqbVwyVOFCM=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -710,7 +1250,7 @@
     },
     "//third_party/serde_core:serde_core-module-extension.bzl%serde_core": {
       "general": {
-        "bzlTransitiveDigest": "RS8kLXAlHlC7TucIY/d+Qh0YfLDmVk1ZIhHuXhJIdOQ=",
+        "bzlTransitiveDigest": "fRo/7uieWl3WK4i0C2/7+ooH2yc6pelgVa8UR4f8sSM=",
         "usagesDigest": "OO6oayFbTZzhaBcARjUR7Z1Ymqw1ohLudnktGjHbCRk=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -755,7 +1295,7 @@
     },
     "//third_party/serde_json:serde_json-module-extension.bzl%serde_json": {
       "general": {
-        "bzlTransitiveDigest": "YV8Iz22AwWsV0X7DlFTvv7ct2pLgF/V7rig4AtjnsHY=",
+        "bzlTransitiveDigest": "6cnuiF/ChkMOj4Vnrtfp2kOKYZvbNADdJSCIdfCl6Z0=",
         "usagesDigest": "QlzTGhkc62gQNPzgMHQTioJZt4Q+ZzlPFgtNIEutuBQ=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -763,6 +1303,66 @@
             "repoRuleId": "@@//third_party/serde_json:serde_json-module-extension.bzl%_serde_json_archive",
             "attributes": {
               "pin": "@@//third_party/serde_json:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/serde_path_to_error:serde_path_to_error-module-extension.bzl%serde_path_to_error": {
+      "general": {
+        "bzlTransitiveDigest": "+jZ6X40tf0vzmFz/u7YRy8vtoGuEJK6S+KrCnzbrHcw=",
+        "usagesDigest": "a8fLlC/riISTex7wKV9xCS5FQEU3rAsJ7N1krR4mRdg=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "serde_path_to_error": {
+            "repoRuleId": "@@//third_party/serde_path_to_error:serde_path_to_error-module-extension.bzl%_serde_path_to_error_archive",
+            "attributes": {
+              "pin": "@@//third_party/serde_path_to_error:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/sharded_slab:sharded_slab-module-extension.bzl%sharded_slab": {
+      "general": {
+        "bzlTransitiveDigest": "Mu3v+k4kVsgrIkQfGXcUiVxNTqBTtntu9OoPTOmqNvQ=",
+        "usagesDigest": "0LH5N+Y+C5SXRsQDYBm9jFNAqHsFWnMO0pnj8LrwL3E=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "sharded_slab": {
+            "repoRuleId": "@@//third_party/sharded_slab:sharded_slab-module-extension.bzl%_sharded_slab_archive",
+            "attributes": {
+              "pin": "@@//third_party/sharded_slab:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/slab:slab-module-extension.bzl%slab": {
+      "general": {
+        "bzlTransitiveDigest": "r0F/w3Qlf8MzGU9eQMlezA66irYfmHLELSKLGZ5R6Xw=",
+        "usagesDigest": "yBo60h8uG2Dj/wBUoi3/mOCDMtsc7ANyVMlfTcF2IHw=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "slab": {
+            "repoRuleId": "@@//third_party/slab:slab-module-extension.bzl%_slab_archive",
+            "attributes": {
+              "pin": "@@//third_party/slab:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/smallvec:smallvec-module-extension.bzl%smallvec": {
+      "general": {
+        "bzlTransitiveDigest": "Utr/BHoDoO3CwuZE33SSd5/jSOMY1mR6T0NGfYOkUng=",
+        "usagesDigest": "2yBN1ZWsjqinYm+Ko3Nd/F2n8j/WuUMcLXpaCGeoOME=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "smallvec": {
+            "repoRuleId": "@@//third_party/smallvec:smallvec-module-extension.bzl%_smallvec_archive",
+            "attributes": {
+              "pin": "@@//third_party/smallvec:pin.json"
             }
           }
         }
@@ -783,6 +1383,36 @@
         }
       }
     },
+    "//third_party/sse_stream:sse_stream-module-extension.bzl%sse_stream": {
+      "general": {
+        "bzlTransitiveDigest": "rSMhFyacVJ/2iU1tpMXFuXZA0OSc2K32Y28cLe24loU=",
+        "usagesDigest": "yPCtNEDvVX55nyrZ6J5gEaJkNUNImwD5VJEV+XR82y4=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "sse_stream": {
+            "repoRuleId": "@@//third_party/sse_stream:sse_stream-module-extension.bzl%_sse_stream_archive",
+            "attributes": {
+              "pin": "@@//third_party/sse_stream:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/strsim:strsim-module-extension.bzl%strsim": {
+      "general": {
+        "bzlTransitiveDigest": "U/4JUFXZbjKxF1jmzfJcmk6SdnJr5jrTjLlCG2VQmqU=",
+        "usagesDigest": "NKYl2gaZ5c43Qn1v1qscLSkttoxIyj5i/S8fngttl6A=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "strsim": {
+            "repoRuleId": "@@//third_party/strsim:strsim-module-extension.bzl%_strsim_archive",
+            "attributes": {
+              "pin": "@@//third_party/strsim:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/subtle:subtle-module-extension.bzl%subtle": {
       "general": {
         "bzlTransitiveDigest": "cww+hrRbJvvTQ4cdcOISLHc8edGjUdafTNgFEVn7bPE=",
@@ -798,9 +1428,24 @@
         }
       }
     },
+    "//third_party/symlink:symlink-module-extension.bzl%symlink": {
+      "general": {
+        "bzlTransitiveDigest": "rj0GojBA9hgNA9NJvptelXC8eJy44VXUrcM/JUGLAMQ=",
+        "usagesDigest": "sRS959UEHHMYB7RtN9aUF6N2sFX9UlhA509y2N8UfaE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "symlink": {
+            "repoRuleId": "@@//third_party/symlink:symlink-module-extension.bzl%_symlink_archive",
+            "attributes": {
+              "pin": "@@//third_party/symlink:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/syn:syn-module-extension.bzl%syn": {
       "general": {
-        "bzlTransitiveDigest": "SbxJGZVZl4DTsyxEU7m7w6kYGZ/RNtsbtcl5ezGV5KU=",
+        "bzlTransitiveDigest": "ARapk4nyw+bquORk+Lwt+BMSmOIBgdvohLHlXgG7gjs=",
         "usagesDigest": "qSChJKTFdV6Ef7Dj9xItIXql5y3zrzNVKhWN2Jc4i60=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -813,9 +1458,54 @@
         }
       }
     },
+    "//third_party/thiserror:thiserror-module-extension.bzl%thiserror": {
+      "general": {
+        "bzlTransitiveDigest": "niqvYbMr/b2bq09OT9GKUYoVsuyW5QpzryyQ6g66prY=",
+        "usagesDigest": "UrEovTlLTfxyuYc0tfAWxFW9Tt+Wat+X47qW8J2T8ec=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "thiserror": {
+            "repoRuleId": "@@//third_party/thiserror:thiserror-module-extension.bzl%_thiserror_archive",
+            "attributes": {
+              "pin": "@@//third_party/thiserror:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/thiserror_impl:thiserror_impl-module-extension.bzl%thiserror_impl": {
+      "general": {
+        "bzlTransitiveDigest": "Y6AWxouBJuvrP9lteaWHjDu4ezi37VOB0SQfsAAejUg=",
+        "usagesDigest": "+TMMH3EXol7P3mIDffLJnzuJx7oSGnf80LxDt2qvOus=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "thiserror_impl": {
+            "repoRuleId": "@@//third_party/thiserror_impl:thiserror_impl-module-extension.bzl%_thiserror_impl_archive",
+            "attributes": {
+              "pin": "@@//third_party/thiserror_impl:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/thread_local:thread_local-module-extension.bzl%thread_local": {
+      "general": {
+        "bzlTransitiveDigest": "syE3VUfj4zMRGsiZ+3XcRhHCS99kHFfZJwcUb9pqw5Y=",
+        "usagesDigest": "6PxUHt5dH3kq8UI2zbxhoX/PvaIAL7KbjjseZdNsj0I=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "thread_local": {
+            "repoRuleId": "@@//third_party/thread_local:thread_local-module-extension.bzl%_thread_local_archive",
+            "attributes": {
+              "pin": "@@//third_party/thread_local:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/time:time-module-extension.bzl%time": {
       "general": {
-        "bzlTransitiveDigest": "JoLoMBfjfr2INdgd/j+fHQTVDFHyHy9Wm4JESirEvHg=",
+        "bzlTransitiveDigest": "twhSIxIlSl3yW4m8jZSYvfdWPw/acsjVPWKUF9U0t50=",
         "usagesDigest": "tnAw/0iDY6H/UptFhAvl7WQ5uDZ0Onn35X7VvJloeOc=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -843,9 +1533,24 @@
         }
       }
     },
+    "//third_party/tinyvec:tinyvec-module-extension.bzl%tinyvec": {
+      "general": {
+        "bzlTransitiveDigest": "bullBhfjseyxnXxjO4a4o2ZfiC4PXjdWX4/0/BhHJlo=",
+        "usagesDigest": "+gxttWb1EpO0i0ZvYazecT/GgewnRAKqWoxjgEZKGig=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tinyvec": {
+            "repoRuleId": "@@//third_party/tinyvec:tinyvec-module-extension.bzl%_tinyvec_archive",
+            "attributes": {
+              "pin": "@@//third_party/tinyvec:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/tokio:tokio-module-extension.bzl%tokio": {
       "general": {
-        "bzlTransitiveDigest": "w65PuijzN5c706t3BHF4UHPG61ecws74Ot7e+ik86Iw=",
+        "bzlTransitiveDigest": "dC7awEYvF7mcmDumiCHPWQNtvwBv4lKtt0Lhs9HU/Og=",
         "usagesDigest": "bRgP01qo2TqfRGnSG2Nan/vZyDnGJ1DERcK4xnXcJ6o=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -853,6 +1558,21 @@
             "repoRuleId": "@@//third_party/tokio:tokio-module-extension.bzl%_tokio_archive",
             "attributes": {
               "pin": "@@//third_party/tokio:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tokio_macros:tokio_macros-module-extension.bzl%tokio_macros": {
+      "general": {
+        "bzlTransitiveDigest": "zQtLVVhkzrVbdJ6Lu1F40x4TSr1B+561iG3gG+LH5JQ=",
+        "usagesDigest": "VAf7CP7OUEl23YWqPuypx3UCdQFUfZuw6oX9tOjNLaI=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tokio_macros": {
+            "repoRuleId": "@@//third_party/tokio_macros:tokio_macros-module-extension.bzl%_tokio_macros_archive",
+            "attributes": {
+              "pin": "@@//third_party/tokio_macros:pin.json"
             }
           }
         }
@@ -873,6 +1593,156 @@
         }
       }
     },
+    "//third_party/tokio_stream:tokio_stream-module-extension.bzl%tokio_stream": {
+      "general": {
+        "bzlTransitiveDigest": "q3PKhz2JAxMNom8GMiBKrpDCByLZL1zj2hm05sAyrks=",
+        "usagesDigest": "QnZ5f+2v/GbYGzLeeLat42lEKwi1cLbq7gZKw8NTo7Q=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tokio_stream": {
+            "repoRuleId": "@@//third_party/tokio_stream:tokio_stream-module-extension.bzl%_tokio_stream_archive",
+            "attributes": {
+              "pin": "@@//third_party/tokio_stream:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tokio_util:tokio_util-module-extension.bzl%tokio_util": {
+      "general": {
+        "bzlTransitiveDigest": "usFr6WkprJt9HUXFxsBrZMa0AdrDl6hVgbS8JVxrcuk=",
+        "usagesDigest": "WPUS+Y6C1iVsmPpTW6rcKG7RSWXML5+L4zAuCLDBciQ=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tokio_util": {
+            "repoRuleId": "@@//third_party/tokio_util:tokio_util-module-extension.bzl%_tokio_util_archive",
+            "attributes": {
+              "pin": "@@//third_party/tokio_util:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tower_service:tower_service-module-extension.bzl%tower_service": {
+      "general": {
+        "bzlTransitiveDigest": "PIgCcAsx0H/dpTKPSQ3MEmXFTltsg3NWQOtwfcu9F3Y=",
+        "usagesDigest": "wPhJYJ+5fWc5Gh3QEw+8WEcJ6K43BK70hYzv9cXsHMQ=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tower_service": {
+            "repoRuleId": "@@//third_party/tower_service:tower_service-module-extension.bzl%_tower_service_archive",
+            "attributes": {
+              "pin": "@@//third_party/tower_service:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tracing:tracing-module-extension.bzl%tracing": {
+      "general": {
+        "bzlTransitiveDigest": "Hqr7mbMfo8LyPRLEaFMUblXo7yT89HoBr/R4h5zRYps=",
+        "usagesDigest": "VhBM0cAwSc2knNSPj8xMgUXNG541rOD0ZFXgd+vR9RI=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tracing": {
+            "repoRuleId": "@@//third_party/tracing:tracing-module-extension.bzl%_tracing_archive",
+            "attributes": {
+              "pin": "@@//third_party/tracing:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tracing_appender:tracing_appender-module-extension.bzl%tracing_appender": {
+      "general": {
+        "bzlTransitiveDigest": "pUU9foOu0XKhgS8zratwPtpzgM/OZ0hzpyGkRJrcPsM=",
+        "usagesDigest": "A75GnRliLVc6iRL0CCqYAfGQ4KY9U06vlA9gwFqyqOM=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tracing_appender": {
+            "repoRuleId": "@@//third_party/tracing_appender:tracing_appender-module-extension.bzl%_tracing_appender_archive",
+            "attributes": {
+              "pin": "@@//third_party/tracing_appender:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tracing_attributes:tracing_attributes-module-extension.bzl%tracing_attributes": {
+      "general": {
+        "bzlTransitiveDigest": "tli1jNeZ4tm8aDkodQG4Ve4RCXGqcqvr8GhvzjTPjyI=",
+        "usagesDigest": "ghw0JeBj/ummOki5WT8qeFDpkNeH49VWQr2uKpouGgg=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tracing_attributes": {
+            "repoRuleId": "@@//third_party/tracing_attributes:tracing_attributes-module-extension.bzl%_tracing_attributes_archive",
+            "attributes": {
+              "pin": "@@//third_party/tracing_attributes:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tracing_core:tracing_core-module-extension.bzl%tracing_core": {
+      "general": {
+        "bzlTransitiveDigest": "R5gG2q7hs/Li7a2mjXTyZQpkp5c7XC57YOrsS8hSPU8=",
+        "usagesDigest": "qfSXC/T92nrWlO1U09FAF9KhBzXaOwGrUaUY3muPrM4=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tracing_core": {
+            "repoRuleId": "@@//third_party/tracing_core:tracing_core-module-extension.bzl%_tracing_core_archive",
+            "attributes": {
+              "pin": "@@//third_party/tracing_core:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/tracing_subscriber:tracing_subscriber-module-extension.bzl%tracing_subscriber": {
+      "general": {
+        "bzlTransitiveDigest": "X2+hIqjcA9AgjZrouOpdP0PglIquVx+g3rBG15Y1QGE=",
+        "usagesDigest": "PRCoAKQG1XmA/3GDO4uMGEV0h+LyHK+FxWP2KcOZqlE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "tracing_subscriber": {
+            "repoRuleId": "@@//third_party/tracing_subscriber:tracing_subscriber-module-extension.bzl%_tracing_subscriber_archive",
+            "attributes": {
+              "pin": "@@//third_party/tracing_subscriber:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/try_lock:try_lock-module-extension.bzl%try_lock": {
+      "general": {
+        "bzlTransitiveDigest": "Wvcn7Xpn48jrmAulmIZDNH2iKi4eFxvicPInOODU9i0=",
+        "usagesDigest": "6L4cvIRV6GiopqOGMGFBrmFORxzRorJvzW15uqv35q8=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "try_lock": {
+            "repoRuleId": "@@//third_party/try_lock:try_lock-module-extension.bzl%_try_lock_archive",
+            "attributes": {
+              "pin": "@@//third_party/try_lock:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/unicode_general_category:unicode_general_category-module-extension.bzl%unicode_general_category": {
+      "general": {
+        "bzlTransitiveDigest": "XVyhkhCpNcEX57JVEAIl/xET72LAYRkfGMtAvRNRxuo=",
+        "usagesDigest": "CQt9exfQcgsyHcjYXmpsHjptQXPgkrFEeZJrxHb/gFY=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "unicode_general_category": {
+            "repoRuleId": "@@//third_party/unicode_general_category:unicode_general_category-module-extension.bzl%_unicode_general_category_archive",
+            "attributes": {
+              "pin": "@@//third_party/unicode_general_category:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/unicode_ident:unicode_ident-module-extension.bzl%unicode_ident": {
       "general": {
         "bzlTransitiveDigest": "YCYtBl5nK3wZ3Mt2kMqq/RiF5kh/zES6PSG3128wJ8Q=",
@@ -888,6 +1758,21 @@
         }
       }
     },
+    "//third_party/unicode_normalization:unicode_normalization-module-extension.bzl%unicode_normalization": {
+      "general": {
+        "bzlTransitiveDigest": "4ZTwO1QZOsT7dBBVy/N+FDJHTiNqsRC3AnRAgyL23Uk=",
+        "usagesDigest": "L/f3hRkwzrK3AaVRupk4vPS3OJqdqrOfdJR0fdHrJxE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "unicode_normalization": {
+            "repoRuleId": "@@//third_party/unicode_normalization:unicode_normalization-module-extension.bzl%_unicode_normalization_archive",
+            "attributes": {
+              "pin": "@@//third_party/unicode_normalization:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/untrusted:untrusted-module-extension.bzl%untrusted": {
       "general": {
         "bzlTransitiveDigest": "MuIE83jhOfCMLrDX6RAFknJoKkCRbJr6BzFHDJnSM6M=",
@@ -898,6 +1783,36 @@
             "repoRuleId": "@@//third_party/untrusted:untrusted-module-extension.bzl%_untrusted_archive",
             "attributes": {
               "pin": "@@//third_party/untrusted:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/uuid:uuid-module-extension.bzl%uuid": {
+      "general": {
+        "bzlTransitiveDigest": "PWIirtBx/+Xrsaz1OG0vlQmVncbwRqkz9KRJiZhxg8U=",
+        "usagesDigest": "cHiE5N03urWKFpz8BMYVTE5d0vFiyhAZr15rArm8luQ=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "uuid": {
+            "repoRuleId": "@@//third_party/uuid:uuid-module-extension.bzl%_uuid_archive",
+            "attributes": {
+              "pin": "@@//third_party/uuid:pin.json"
+            }
+          }
+        }
+      }
+    },
+    "//third_party/want:want-module-extension.bzl%want": {
+      "general": {
+        "bzlTransitiveDigest": "lweAKKzbw0qFupIyno6lZkJve/EH3g3diW1ksuoB9e4=",
+        "usagesDigest": "c30G09zprm8BB1IXJN/AZf8kbTGNX3CZd/tqpJf6+dE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "want": {
+            "repoRuleId": "@@//third_party/want:want-module-extension.bzl%_want_archive",
+            "attributes": {
+              "pin": "@@//third_party/want:pin.json"
             }
           }
         }

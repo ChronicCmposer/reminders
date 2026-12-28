@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "symlink-module-extension.bzl",
+])
+
+alias(
+    name = "symlink",
+    actual = "@symlink//:symlink",
+)

@@ -1,0 +1,11 @@
+{
+  "name": "sharded_slab",
+  "version": "0.1.7",
+  "upstream": "https://static.crates.io/crates/sharded-slab/sharded-slab-0.1.7.crate",
+  "sha256": "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "sharded-slab-0.1.7.crate",
+  "source_only": true,
+  "strip_prefix": "sharded-slab-0.1.7",
+  "license": "MIT"
+}

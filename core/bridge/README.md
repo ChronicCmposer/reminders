@@ -80,13 +80,45 @@ last run, for the server loop wired in Phase 6. A concurrent run request while a
 canary is already in progress is skipped instead of starting a second canary.
 `list_reminders` attaches the last stored result as its top-level `canary` field.
 
+## MCP server
+
+`reminders-bridge` without `--check` loads and validates config, initializes
+file logging, runs preflight, runs the startup canary, and serves MCP over mTLS.
+The listener binds the interface IPv4 address selected by preflight and the
+config `port` (0 selects an ephemeral port). `server::serve` terminates TLS with
+rustls, routes only `/mcp` to `StreamableHttpService`, and returns 404 for other
+paths.
+
+The four tools use the `libreminders` schemas and the rmcp tool router. Their
+descriptions carry the constraints: timed reminders only, Urgent set
+automatically, explicit RFC 3339 offset, `min_lead_seconds` lead time, ids from
+`list_reminders`, per-item results, and the `canary` field. Initialize
+instructions are exactly `libreminders::SERVER_INSTRUCTIONS`; server info is
+`reminders-bridge` version `0.1.0`. `list_reminders` failures return a structured
+tool error result with the `ErrorDetail` fields; batch tools return per-item
+results with their error codes.
+
+The CLI still uses `PendingInterfaceChecker` until Phase 7 supplies interface
+detection, so serve mode reports `interface_not_found` in the container.
+
+## Logging
+
+`logging::init_file_logging` writes `reminders-bridge.log` in the Application
+Support directory using the config `log_level` (trace, debug, info, warn,
+error; an invalid value returns `config_invalid` before a file is created).
+`SizeCappedWriter` rotates at 5 MiB and keeps 5 files, with file mode 0600 and
+directory mode 0700. `tracing-appender`'s non-blocking worker feeds the writer,
+and dropping the returned `LoggingGuard` flushes pending records.
+
+Trade-off: size-capped rotation lives in `SizeCappedWriter` because
+`tracing-appender` 0.2.6's rolling appender rotates by time, not size.
+
 ## CLI
 
 `reminders-bridge --check` loads the config from
 `~/Library/Application Support/reminders-bridge/config.json`, prints the
 preflight report, and exits 0 on success and 1 on failure; unknown arguments exit
-2. Without `--check` the CLI currently reports that the server is not wired yet;
-Phase 6 replaces that branch with the rmcp server.
+2. Without `--check` the CLI runs the MCP server described above.
 
 ## Trade-offs
 
@@ -96,5 +128,5 @@ Phase 6 replaces that branch with the rmcp server.
 - Preflight's read-only ReminderKit read is skipped when the list is empty
   because `rf_get_urgent` needs a reminder identifier; the startup canary then
   exercises the write/read/delete path before the server accepts requests.
-- The CLI links the Linux FFI stub now; Phase 6 selects the Mac FFI dylib for the
-  Mac binary.
+- The container build links the Linux FFI stub; the Mac FFI dylib link is wired
+  when the release bundle is cross-built.

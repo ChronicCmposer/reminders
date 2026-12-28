@@ -1,0 +1,498 @@
+[
+  {
+    "name": "create_reminders",
+    "description": "Create reminders in the configured list. Only timed reminders are supported: each `due` is RFC 3339 with an explicit offset and must be at least `min_lead_seconds` (default 120 seconds, 2 minutes) in the future. Created reminders are marked Urgent automatically. Returns one per-item result in input order: success has `ok:true`, `id`, and optional echoed `ref`; failure has `ok:false`, `error`, and `message`.",
+    "inputSchema": {
+      "$defs": {
+        "CreateReminderItem": {
+          "additionalProperties": false,
+          "properties": {
+            "due": {
+              "description": "RFC 3339 timestamp with an explicit offset.",
+              "format": "date-time",
+              "type": "string"
+            },
+            "notes": {
+              "description": "Optional reminder notes.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ref": {
+              "description": "Optional caller-supplied reference echoed on success.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "description": "Non-empty reminder title.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "due"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/CreateReminderItem"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorCode": {
+          "enum": [
+            "invalid_argument",
+            "invalid_due",
+            "due_too_soon",
+            "list_not_found",
+            "not_icloud",
+            "not_active",
+            "urgent_unconfirmed",
+            "rollback_failed",
+            "not_found",
+            "config_unknown_key",
+            "config_invalid",
+            "interface_not_found",
+            "interface_ambiguous",
+            "bridge_unreachable",
+            "bridge_timeout",
+            "mac_unavailable",
+            "internal_error",
+            "unauthorized"
+          ],
+          "type": "string"
+        },
+        "ItemFailure": {
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            "message": {
+              "type": "string"
+            },
+            "ok": {
+              "const": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ],
+          "type": "object"
+        },
+        "ItemResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemSuccess"
+            },
+            {
+              "$ref": "#/$defs/ItemFailure"
+            }
+          ]
+        },
+        "ItemSuccess": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "ok": {
+              "const": true,
+              "type": "boolean"
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "id"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "results": {
+          "items": {
+            "$ref": "#/$defs/ItemResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "delete_reminders",
+    "description": "Delete reminders by `id` (get ids from list_reminders). Only active timed reminders can be deleted. Returns one per-item result in input order: success has `ok:true` and `id`; failure has `ok:false`, `error`, and `message`.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ids"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorCode": {
+          "enum": [
+            "invalid_argument",
+            "invalid_due",
+            "due_too_soon",
+            "list_not_found",
+            "not_icloud",
+            "not_active",
+            "urgent_unconfirmed",
+            "rollback_failed",
+            "not_found",
+            "config_unknown_key",
+            "config_invalid",
+            "interface_not_found",
+            "interface_ambiguous",
+            "bridge_unreachable",
+            "bridge_timeout",
+            "mac_unavailable",
+            "internal_error",
+            "unauthorized"
+          ],
+          "type": "string"
+        },
+        "ItemFailure": {
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            "message": {
+              "type": "string"
+            },
+            "ok": {
+              "const": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ],
+          "type": "object"
+        },
+        "ItemResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemSuccess"
+            },
+            {
+              "$ref": "#/$defs/ItemFailure"
+            }
+          ]
+        },
+        "ItemSuccess": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "ok": {
+              "const": true,
+              "type": "boolean"
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "id"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "results": {
+          "items": {
+            "$ref": "#/$defs/ItemResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "list_reminders",
+    "description": "List incomplete timed reminders in the configured Reminders list. Returns reminders with `id`, `title`, `due` (RFC 3339 with explicit offset), optional `notes`, plus a top-level `canary` object `{ok, checked_at, error?}` reporting the last Mac ReminderKit urgent-flag health check.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "CanaryResult": {
+          "additionalProperties": false,
+          "properties": {
+            "checked_at": {
+              "type": "string"
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ok": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ok",
+            "checked_at"
+          ],
+          "type": "object"
+        },
+        "ReminderSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "due": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "due"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "canary": {
+          "$ref": "#/$defs/CanaryResult"
+        },
+        "reminders": {
+          "items": {
+            "$ref": "#/$defs/ReminderSummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "reminders",
+        "canary"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "update_reminders",
+    "description": "Update existing reminders by `id` (get ids from list_reminders). Only active timed reminders can be updated; omitted fields keep their previous values. A changed `due` is RFC 3339 with an explicit offset and must be at least `min_lead_seconds` (default 120 seconds, 2 minutes) in the future. Updated reminders are marked Urgent automatically. Returns one per-item result in input order: success has `ok:true` and `id`; failure has `ok:false`, `error`, and `message`.",
+    "inputSchema": {
+      "$defs": {
+        "UpdateReminderPatch": {
+          "additionalProperties": false,
+          "properties": {
+            "due": {
+              "description": "Replacement RFC 3339 timestamp with an explicit offset.",
+              "format": "date-time",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "description": "Reminder id from list_reminders.",
+              "type": "string"
+            },
+            "notes": {
+              "description": "Replacement notes.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "description": "Replacement non-empty title.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "patches": {
+          "items": {
+            "$ref": "#/$defs/UpdateReminderPatch"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "patches"
+      ],
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorCode": {
+          "enum": [
+            "invalid_argument",
+            "invalid_due",
+            "due_too_soon",
+            "list_not_found",
+            "not_icloud",
+            "not_active",
+            "urgent_unconfirmed",
+            "rollback_failed",
+            "not_found",
+            "config_unknown_key",
+            "config_invalid",
+            "interface_not_found",
+            "interface_ambiguous",
+            "bridge_unreachable",
+            "bridge_timeout",
+            "mac_unavailable",
+            "internal_error",
+            "unauthorized"
+          ],
+          "type": "string"
+        },
+        "ItemFailure": {
+          "additionalProperties": false,
+          "properties": {
+            "error": {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            "message": {
+              "type": "string"
+            },
+            "ok": {
+              "const": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ],
+          "type": "object"
+        },
+        "ItemResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemSuccess"
+            },
+            {
+              "$ref": "#/$defs/ItemFailure"
+            }
+          ]
+        },
+        "ItemSuccess": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "ok": {
+              "const": true,
+              "type": "boolean"
+            },
+            "ref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "id"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "results": {
+          "items": {
+            "$ref": "#/$defs/ItemResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "type": "object"
+    }
+  }
+]

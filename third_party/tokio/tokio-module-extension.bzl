@@ -68,10 +68,13 @@ rust_library(
     crate_features = [
         "bytes",
         "default",
+        "io-std",
         "io-util",
         "libc",
+        "macros",
         "net",
         "rt",
+        "rt-multi-thread",
         "socket2",
         "sync",
         "time",
@@ -101,6 +104,7 @@ rust_library(
         "@mio//:mio",
         "@pin_project_lite//:pin_project_lite",
         "@socket2//:socket2",
+        "@tokio_macros//:tokio_macros",
     ],
 )
 """ % (version,)

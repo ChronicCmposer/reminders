@@ -1,0 +1,11 @@
+{
+  "name": "tracing_appender",
+  "version": "0.2.6",
+  "upstream": "https://static.crates.io/crates/tracing-appender/tracing-appender-0.2.6.crate",
+  "sha256": "56e3fe0775abb70cbc66b077673efaa6dcaaf562728ff553d61e82537737a554",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "tracing-appender-0.2.6.crate",
+  "source_only": true,
+  "strip_prefix": "tracing-appender-0.2.6",
+  "license": "MIT"
+}

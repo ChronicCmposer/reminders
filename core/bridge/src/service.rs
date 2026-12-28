@@ -20,6 +20,7 @@ pub struct Service {
     clock: Arc<dyn Clock>,
     ref_memo: Mutex<HashMap<String, String>>,
     canary: Canary,
+    log: Arc<dyn LogSink>,
 }
 
 impl Service {
@@ -34,7 +35,7 @@ impl Service {
             backend.clone(),
             list_id.clone(),
             clock.clone(),
-            log,
+            log.clone(),
         );
         let service = Self {
             backend,
@@ -43,16 +44,24 @@ impl Service {
             clock,
             ref_memo: Mutex::new(HashMap::new()),
             canary,
+            log,
         };
         service.canary.run();
         service
     }
 
     pub fn list_reminders(&self) -> Result<ListRemindersResult, ErrorDetail> {
-        let records = self
-            .backend
-            .list_incomplete(&self.list_id)
-            .map_err(ErrorDetail::from)?;
+        let records = match self.backend.list_incomplete(&self.list_id) {
+            Ok(records) => records,
+            Err(error) => {
+                let error = ErrorDetail::from(error);
+                self.log.info(&format!(
+                    "tool=list_reminders error={} message={}",
+                    error.code, error.message
+                ));
+                return Err(error);
+            }
+        };
         let reminders = records
             .into_iter()
             .filter_map(|record| {
@@ -70,10 +79,16 @@ impl Service {
                 })
             })
             .collect();
-        Ok(ListRemindersResult {
+        let result = ListRemindersResult {
             reminders,
             canary: self.canary.last_result(),
-        })
+        };
+        self.log.info(&format!(
+            "tool=list_reminders reminders={} canary_ok={}",
+            result.reminders.len(),
+            result.canary.ok
+        ));
+        Ok(result)
     }
 
     pub fn create_reminders(&self, args: &CreateRemindersArgs) -> BatchResult {
@@ -82,7 +97,8 @@ impl Service {
             .items
             .iter()
             .map(|item| self.create_item(item, now))
-            .collect();
+            .collect::<Vec<_>>();
+        self.log_batch("create_reminders", &results);
         BatchResult { results }
     }
 
@@ -92,7 +108,8 @@ impl Service {
             .patches
             .iter()
             .map(|patch| self.update_patch(patch, now))
-            .collect();
+            .collect::<Vec<_>>();
+        self.log_batch("update_reminders", &results);
         BatchResult { results }
     }
 
@@ -101,7 +118,8 @@ impl Service {
             .ids
             .iter()
             .map(|id| self.delete_one(id))
-            .collect();
+            .collect::<Vec<_>>();
+        self.log_batch("delete_reminders", &results);
         BatchResult { results }
     }
 
@@ -115,6 +133,19 @@ impl Service {
 
     pub fn last_canary(&self) -> CanaryResult {
         self.canary.last_result()
+    }
+
+    fn log_batch(&self, tool: &str, results: &[ItemResult]) {
+        let summary = results
+            .iter()
+            .enumerate()
+            .map(|(index, result)| match result {
+                ItemResult::Success(_) => format!("{index}:ok"),
+                ItemResult::Failure(failure) => format!("{index}:error={}", failure.error),
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        self.log.info(&format!("tool={tool} results=[{summary}]"));
     }
 
     fn create_item(&self, item: &CreateReminderItem, now: Timestamp) -> ItemResult {

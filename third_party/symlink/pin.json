@@ -1,0 +1,11 @@
+{
+  "name": "symlink",
+  "version": "0.1.0",
+  "upstream": "https://static.crates.io/crates/symlink/symlink-0.1.0.crate",
+  "sha256": "a7973cce6668464ea31f176d85b13c7ab3bba2cb3b77a2ed26abd7801688010a",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "symlink-0.1.0.crate",
+  "source_only": true,
+  "strip_prefix": "symlink-0.1.0",
+  "license": "MIT/Apache-2.0"
+}

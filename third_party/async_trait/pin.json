@@ -1,0 +1,11 @@
+{
+  "name": "async_trait",
+  "version": "0.1.95",
+  "upstream": "https://static.crates.io/crates/async-trait/async-trait-0.1.95.crate",
+  "sha256": "1e479a42d1e9018dfd6bc42c7c719078ec5a9f697a53520cbdf076569af6fcf9",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "async-trait-0.1.95.crate",
+  "source_only": true,
+  "strip_prefix": "async-trait-0.1.95",
+  "license": "MIT OR Apache-2.0"
+}

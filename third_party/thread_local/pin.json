@@ -1,0 +1,11 @@
+{
+  "name": "thread_local",
+  "version": "1.1.10",
+  "upstream": "https://static.crates.io/crates/thread_local/thread_local-1.1.10.crate",
+  "sha256": "1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "thread_local-1.1.10.crate",
+  "source_only": true,
+  "strip_prefix": "thread_local-1.1.10",
+  "license": "MIT OR Apache-2.0"
+}

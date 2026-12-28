@@ -12,7 +12,21 @@ rust_library(
     edition = "2024",
     deps = [
         "//core/libreminders:libreminders",
+        "@bytes//:bytes",
+        "@http//:http",
+        "@http_body_util//:http_body_util",
+        "@hyper//:hyper",
+        "@hyper_util//:hyper_util",
         "@jiff//:jiff",
+        "@rmcp//:rmcp",
+        "@serde_json//:serde_json",
+        "@tokio//:tokio",
+        "@tokio_rustls//:tokio_rustls",
+        "@tokio_util//:tokio_util",
+        "@tower_service//:tower_service",
+        "@tracing//:tracing",
+        "@tracing_appender//:tracing_appender",
+        "@tracing_subscriber//:tracing_subscriber",
     ],
 )
 
@@ -78,6 +92,55 @@ rust_test(
         ":reminders_service",
         "//core/ffi:stub",
         "//core/libreminders:libreminders",
+    ],
+)
+
+rust_test(
+    name = "mcp_test",
+    srcs = ["tests/mcp_test.rs"],
+    crate_name = "mcp_test",
+    crate_root = "tests/mcp_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+        "@bytes//:bytes",
+        "@futures//:futures",
+        "@http//:http",
+        "@http_body_util//:http_body_util",
+        "@hyper//:hyper",
+        "@hyper_util//:hyper_util",
+        "@jiff//:jiff",
+        "@rmcp//:rmcp",
+        "@rustls//:rustls",
+        "@serde_json//:serde_json",
+        "@sse_stream//:sse_stream",
+        "@tokio//:tokio",
+        "@tokio_rustls//:tokio_rustls",
+        "@tokio_util//:tokio_util",
+    ],
+    compile_data = ["tests/fixtures/tools_list.json"],
+)
+
+rust_test(
+    name = "logging_test",
+    srcs = ["tests/logging_test.rs"],
+    crate_name = "logging_test",
+    crate_root = "tests/logging_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+    ],
+)
+
+test_suite(
+    name = "mcp_tests",
+    tests = [
+        ":logging_test",
+        ":mcp_test",
     ],
 )
 

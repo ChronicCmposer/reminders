@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "crossbeam_utils-module-extension.bzl",
+])
+
+alias(
+    name = "crossbeam_utils",
+    actual = "@crossbeam_utils//:crossbeam_utils",
+)

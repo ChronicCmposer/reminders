@@ -1,0 +1,11 @@
+{
+  "name": "crossbeam_utils",
+  "version": "0.8.23",
+  "upstream": "https://static.crates.io/crates/crossbeam-utils/crossbeam-utils-0.8.23.crate",
+  "sha256": "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "crossbeam-utils-0.8.23.crate",
+  "source_only": true,
+  "strip_prefix": "crossbeam-utils-0.8.23",
+  "license": "MIT OR Apache-2.0"
+}

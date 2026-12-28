@@ -69,8 +69,10 @@ rust_library(
     name = "serde_core",
     srcs = glob(["src/**/*.rs"]),
     crate_features = [
-        "std",
+        "alloc",
+        "rc",
         "result",
+        "std",
     ],
     crate_name = "serde_core",
     crate_root = "src/lib.rs",
