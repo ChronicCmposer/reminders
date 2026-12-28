@@ -155,16 +155,23 @@ Swift and without an Apple SDK.
 - `bazel build //core/ffi:smoke_dylib --jobs=1 --remote_download_outputs=all` passed. `llvm-objdump --macho --private-headers` reports `MH_MAGIC_64 ARM64 ... DYLIB` (18 load commands, `LC_BUILD_VERSION` platform macOS minos 14.0, `LC_ID_DYLIB` `@rpath/smoke_dylib.dylib`); `--dylibs-used` lists `/System/Library/Frameworks/EventKit.framework/Versions/A/EventKit`, Foundation, libSystem.B.dylib, and libobjc.A.dylib; `--exports-trie` shows `_reminders_ffi_smoke_authorized`.
 - `bazel test //... --jobs=1` passed (`//core/libreminders:smoke_test`, `//tools/darwin_launcher:darwin_launcher_test`, `//tools/darwin_sdk:darwin_sdk_test`). Review checked comment-free sources, ownership/modes (`999:992`, directories `0770`, files `0660`), no `WORKSPACE`, no host tools in Bazel actions, and `git diff --check`; defect log `R1-01` Low fixed, `R1-02` Low fixed, `R1-03` Low fixed; no open Critical or High defect. Phase 1 gate: passed.
 
-### Phase 2: reminders-ffi: C ABI, EventKit, ReminderKit shim, Linux stub
+### Phase 2: reminders-ffi: C ABI, EventKit, ReminderKit shim, Linux stub [DONE]
 
 Goal: the single C ABI both the Rust bridge (Mac) and the Linux tests use.
 
-- [ ] R2.1 `core/ffi/include/reminders_ffi.h`: C ABI functions for preflight (authorization status, selectors-present probe), list incomplete reminders of a calendar id, create reminder (calendar id, title, due RFC 3339 string, notes), update reminder (id + fields), delete reminder (id), get/set urgent (id, bool), a string-free function; error codes enumerated; strings owned by the caller via `rf_string_free`.
-- [ ] R2.2 `core/ffi/reminders.m`: EventKit store with serial access; authorization (`authorizationStatusForEntityType` / `requestFullAccessToReminders…`); `predicateForIncompleteReminders…` for the list; `EKReminder` create with `dueDateComponents` (explicit timezone) and `EKAlarm absoluteDate`; save with `commit:true`; lookups by `calendarItemIdentifier`; delete.
-- [ ] R2.3 `core/ffi/reminderkit_shim.m`: `dlopen` ReminderKit, look up `REMStore`, `REMSaveRequest`, `REMReminder`, `urgentAlarmContext`, `setIsUrgentStateEnabledForCurrentUser:`, `isUrgentStateEnabledForCurrentUser`; set + read back; report missing selectors for preflight.
-- [ ] R2.4 `core/ffi/stub.c`: in-memory implementation with deterministic ids for Linux tests.
-- [ ] R2.5 Verify: `bazel build //core/ffi:reminders_ffi_dylib` (Mach-O exports the C ABI); `bazel test //core/ffi:stub_test`.
-- [ ] R2.6 Review and log defects (`R2-NN` or `No defects found.` with what was checked); commit locally.
+- [x] R2.1 `core/ffi/include/reminders_ffi.h`: C ABI functions for preflight (authorization status, selectors-present probe), list incomplete reminders of a calendar id, create reminder (calendar id, title, due RFC 3339 string, notes), update reminder (id + fields), delete reminder (id), get/set urgent (id, bool), a string-free function; error codes enumerated; strings owned by the caller via `rf_string_free`.
+- [x] R2.2 `core/ffi/reminders.m`: EventKit store with serial access; authorization (`authorizationStatusForEntityType` / `requestFullAccessToReminders…`); `predicateForIncompleteReminders…` for the list; `EKReminder` create with `dueDateComponents` (explicit timezone) and `EKAlarm absoluteDate`; save with `commit:true`; lookups by `calendarItemIdentifier`; delete.
+- [x] R2.3 `core/ffi/reminderkit_shim.m`: `dlopen` ReminderKit, look up `REMStore`, `REMSaveRequest`, `REMReminder`, `urgentAlarmContext`, `setIsUrgentStateEnabledForCurrentUser:`, `isUrgentStateEnabledForCurrentUser`; set + read back; report missing selectors for preflight.
+- [x] R2.4 `core/ffi/stub.c`: in-memory implementation with deterministic ids for Linux tests.
+- [x] R2.5 Verify: `bazel build //core/ffi:reminders_ffi_dylib` (Mach-O exports the C ABI); `bazel test //core/ffi:stub_test`.
+- [x] R2.6 Review and log defects (`R2-NN` or `No defects found.` with what was checked); commit locally.
+
+#### Phase 2 verification evidence (2026-12-28)
+
+- Added `core/ffi/include/reminders_ffi.h` (13-function C ABI, enumerated `rf_status` and `rf_auth_status`, caller-owned strings freed with `rf_string_free`, array free helpers), `core/ffi/reminders.m` (serialized `EKEventStore`, authorization/requestFullAccess, incomplete predicate fetch with 30 s timeout/cancel, create with timezone-explicit `dueDateComponents` + `EKAlarm absoluteDate` and `commit:YES`, update/delete, calendar listing), `core/ffi/reminderkit_shim.m` (`dlopen` ReminderKit, selector probe, `REMStore`/`REMSaveRequest`/`REMReminder` urgent set + read-back), `core/ffi/stub.c` + `core/ffi/stub_test.c`, and `core/ffi/README.md` with the ABI contract and documented lock/EventKit serialization trade-off.
+- `bazel build //core/ffi:reminders_ffi_dylib --jobs=1 --remote_download_outputs=all` passed; `file` reports Mach-O 64-bit arm64 dynamically linked shared library; Mach-O symbol table exports exactly the 13 public `rf_*` symbols (no hidden shim helpers).
+- `bazel test //core/ffi:stub_test --jobs=1` passed (`stub_test: all checks passed`); `bazel test //... --jobs=1` passed (4 tests).
+- Review checked comment-free sources, ownership/modes (`999:992`, directories `0770`, files `0660` including `.git`), no `WORKSPACE`, no host tools in Bazel actions, bounded waits (30 s fetch timeout with cancel, 120 s permission timeout), and `git diff --check`; defect log `R2-01` Medium fixed, `R2-02` Medium fixed, `R2-03` Low fixed, `R2-04` Low fixed, `R2-05` Low fixed, `R2-06` Low deferred; no open Critical or High defect. Phase 2 gate: passed.
 
 ### Phase 3: libreminders: shared schema, validation, config
 

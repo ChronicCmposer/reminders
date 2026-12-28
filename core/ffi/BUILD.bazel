@@ -1,3 +1,4 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("//rules:objc_darwin.bzl", "objc_darwin_dylib")
 
 package(default_visibility = ["//visibility:public"])
@@ -16,4 +17,39 @@ objc_darwin_dylib(
         "objc",
     ],
     install_name = "@rpath/smoke_dylib.dylib",
+)
+
+objc_darwin_dylib(
+    name = "reminders_ffi_dylib",
+    srcs = [
+        "reminders.m",
+        "reminderkit_shim.m",
+    ],
+    hdrs = [
+        "include/reminders_ffi.h",
+        "reminderkit_shim.h",
+    ],
+    sdk = "//third_party/puredarwin:sdk",
+    frameworks = [
+        "EventKit",
+        "Foundation",
+    ],
+    libraries = [
+        "System",
+        "objc",
+    ],
+    install_name = "@rpath/reminders_ffi_dylib.dylib",
+)
+
+cc_library(
+    name = "stub",
+    srcs = ["stub.c"],
+    hdrs = ["include/reminders_ffi.h"],
+)
+
+cc_test(
+    name = "stub_test",
+    size = "small",
+    srcs = ["stub_test.c"],
+    deps = [":stub"],
 )
