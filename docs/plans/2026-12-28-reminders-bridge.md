@@ -199,14 +199,24 @@ in one crate used by both binaries.
 Goal: all bridge behaviour that does not need a socket or a Mac, tested on Linux
 against the stub backend.
 
-- [ ] R4.1 `ReminderBackend` trait over the FFI C ABI (impl for the real FFI and for a fake).
-- [ ] R4.2 Preflight: config load, interface check (Phase 7 supplies the function, injectable here), list resolve by exact title, prefer iCloud, cache `list_id`, refuse non-iCloud lists (`not_icloud`), FFI/selectors probe, read-only ReminderKit read.
-- [ ] R4.3 Operations: `list_reminders` (active only, four fields, canary field attached); `create_reminders` (validation, create, set Urgent, read back, rollback on failure, ref memo); `update_reminders` (presence check, nothing to change = error, old value capture, apply, set Urgent, read back, restore on failure); `delete_reminders` (active check, delete). Per-item results aligned by index, best effort.
-- [ ] R4.4 `ref` memo: `HashMap<String, String>` in process memory; ref to an inactive id creates fresh.
-- [ ] R4.5 Canary: run at startup and every 24 h; title, due ≈ now + 10 years; set Urgent, read back, delete; last result stored; failures logged at error level.
-- [ ] R4.6 CLI: `reminders-bridge --check` prints preflight results and exits 0/non-zero; without `--check` runs the server (wired in Phase 6).
-- [ ] R4.7 Verify: `bazel test //core/bridge:service_tests --jobs=1` (rollback both ways, validation table, ref semantics, canary success/failure, per-item alignment).
-- [ ] R4.8 Review and log defects (`R4-NN` or `No defects found.` with what was checked); commit locally.
+- [x] R4.1 `ReminderBackend` trait over the FFI C ABI (impl for the real FFI and for a fake).
+- [x] R4.2 Preflight: config load, interface check (Phase 7 supplies the function, injectable here), list resolve by exact title, prefer iCloud, cache `list_id`, refuse non-iCloud lists (`not_icloud`), FFI/selectors probe, read-only ReminderKit read.
+- [x] R4.3 Operations: `list_reminders` (active only, four fields, canary field attached); `create_reminders` (validation, create, set Urgent, read back, rollback on failure, ref memo); `update_reminders` (presence check, nothing to change = error, old value capture, apply, set Urgent, read back, restore on failure); `delete_reminders` (active check, delete). Per-item results aligned by index, best effort.
+- [x] R4.4 `ref` memo: `HashMap<String, String>` in process memory; ref to an inactive id creates fresh.
+- [x] R4.5 Canary: run at startup and every 24 h; title, due ≈ now + 10 years; set Urgent, read back, delete; last result stored; failures logged at error level.
+- [x] R4.6 CLI: `reminders-bridge --check` prints preflight results and exits 0/non-zero; without `--check` runs the server (wired in Phase 6).
+- [x] R4.7 Verify: `bazel test //core/bridge:service_tests --jobs=1` (rollback both ways, validation table, ref semantics, canary success/failure, per-item alignment).
+- [x] R4.8 Review and log defects (`R4-NN` or `No defects found.` with what was checked); commit locally.
+
+#### Phase 4 verification evidence (2026-12-28)
+
+- Added `core/bridge` library `reminders_service` and binary `reminders_bridge` (`core/bridge/BUILD.bazel`, `core/bridge/README.md`, `core/bridge/main.rs`, `core/bridge/src/*.rs`, `core/bridge/tests/*_test.rs`). `ReminderBackend` is implemented by `FfiBackend` over the `reminders-ffi` C ABI and by `FakeBackend` for tests; the iCloud list discriminator is a trait method (`is_icloud_source`), currently source type 2 with case-insensitive title `iCloud`.
+- Preflight (`run_preflight`) loads `config.json`, calls the injected `InterfaceChecker`, requires EventKit full access, resolves the list by exact title (preferring iCloud when several match), refuses non-iCloud lists with `not_icloud`, caches `list_id` with an atomic 0600 write, probes ReminderKit classes/selectors, and reads the Urgent flag of the first active reminder when the list is non-empty. The CLI's placeholder interface checker returns `interface_not_found` until Phase 7.
+- Operations return per-item results aligned by index and best effort: `list_reminders` returns active timed reminders with the stored `due`, a top-level `canary`, and omits untimed reminders; `create_reminders` validates, creates, sets and reads back Urgent, rolls back by deleting the new reminder (reporting `rollback_failed` with the id when delete fails), and uses the in-memory `ref` memo; `update_reminders` requires a change, checks active status, captures old title/due/notes, applies, sets and reads back Urgent, and restores old values on Urgent failure (reporting `rollback_failed` with the id when restore fails); `delete_reminders` checks active status before deleting. Completed, deleted, and unknown ids report `not_active`; untimed updates report `invalid_argument`.
+- Canary runs at startup and through `Service::tick_canary` after 24 hours: title `Reminders Bridge Canary`, due 3653 days after the clock value, set Urgent, read back, delete; the last result is stored and attached to `list_reminders`; failures log at error level through `LogSink` and attempt cleanup delete; a concurrent run request is skipped while one is in flight.
+- CLI: `reminders-bridge --check` prints the preflight report from `~/Library/Application Support/reminders-bridge/config.json` and exits 0 on success or 1 on failure; unknown arguments exit 2; without `--check` it exits 1 reporting that the server is not wired until Phase 6.
+- Verification: `bazel test //core/bridge:service_tests --jobs=1 --nocache_test_results --test_output=all` passed (4 targets, 39 tests: `service_test` 21, `preflight_test` 12, `ffi_backend_test` 1, `cli_test` 5); `bazel test //... --jobs=1 --test_output=errors` passed (11 tests); `git diff --check` clean.
+- Review checked per-item contract shapes and error codes, rollback both ways and `rollback_failed`, ref memo inactive-id behavior, canary success/failure logging and single-flight guard, preflight list selection/caching/permissions, no secrets in messages, bounded validation, comment-free Starlark/Rust sources, ownership/modes (`999:992`, directories `0770`, files `0660`), no host tools in Bazel actions, and no `WORKSPACE`. Defects `R4-01` and `R4-02` fixed; `R4-03`, `R4-04`, and `R4-05` Info deferred; no open Critical or High defect. Phase 4 gate: passed.
 
 ### Phase 5: PKI and mTLS transport
 
@@ -298,7 +308,7 @@ Goal: a human-run acceptance pass on the Mac, the README, and the defect log clo
 - `codesign` keychain access without a dialog after the one-time
   `set-key-partition-list` step.
 - The exact iCloud discriminator for the list check against the real store
-  (`EKSource` type/title); confirm in Phase 4/11 and adjust `not_icloud`.
+  (`EKSource` type/title); Phase 4 implements a default behind the backend trait; confirm in Phase 11 and adjust `not_icloud`.
 - `bridge100` name/index changes and re-registration timing in Phase 7/11.
 - The Swift `reminders-ffi` path (spike worktree) remains unverified at runtime on
   macOS 26 and is not part of this plan.

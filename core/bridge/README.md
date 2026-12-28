@@ -1,0 +1,100 @@
+# reminders_bridge service logic
+
+Mac-side service behaviour that needs neither a socket nor a Mac, tested on Linux
+against the fake backend and the FFI stub.
+
+## ReminderBackend
+
+`ReminderBackend` is the only boundary between the service logic and the
+`reminders-ffi` C ABI. `FfiBackend` calls the C functions and maps `rf_status`
+values to `libreminders` error codes (`RF_ERR_INVALID_ARGUMENT` to
+`invalid_argument`, `RF_ERR_UNAUTHORIZED` to `unauthorized`, `RF_ERR_NOT_FOUND`
+to `not_found`, `RF_ERR_NOT_ACTIVE` to `not_active`, `RF_ERR_URGENT_UNAVAILABLE`
+and `RF_ERR_URGENT_UNCONFIRMED` to `urgent_unconfirmed`, and the remaining
+statuses to `internal_error`). `FakeBackend` is the in-memory test double with
+failure injection.
+
+The iCloud list check is `ReminderBackend::is_icloud_source(source_title,
+source_type)`. The default treats EventKit source type 2 (CalDAV) with a
+case-insensitive title `iCloud` as the iCloud source. The exact discriminator is
+still an open item from the spikes; keeping it in this one method lets Phase 11
+adjust it without touching preflight logic.
+
+## Preflight
+
+`run_preflight(backend, config_path, interface_checker)` runs, in order:
+
+1. `config`: load and parse `config.json`.
+2. `interface`: call the injected `InterfaceChecker` with `advertise_subnet`.
+3. `authorization`: require EventKit full access, calling `request_full_access`
+   when the current status is not already full access.
+4. `list`: find the configured list by exact title, prefer iCloud calendars when
+   several share the title, refuse a non-iCloud list (`not_icloud`), and cache
+   the resolved `list_id` back to `config.json` (atomic write, mode 0600) when it
+   is missing, stale, or points to a non-matching list. A valid cached
+   `list_id` avoids the write.
+5. `reminderkit probe`: require every required ReminderKit class and selector.
+6. `reminderkit read`: read the Urgent flag of the first active reminder when
+   the list has one; an empty list records `no reminders to read`, and the
+   startup canary covers the empty-list write path.
+
+`PreflightReport` keeps every completed step and the failure step, and
+`render()` prints one line per step plus `preflight: ok` or `preflight: failed`.
+The CLI uses a placeholder interface checker that returns
+`interface_not_found` until Phase 7 supplies real detection.
+
+## Operations
+
+- `list_reminders` returns active timed reminders as `{id, title, due, notes?}`
+  with `due` echoed exactly as stored, plus the last canary result. Reminders
+  with no due date are omitted because the bridge contract is timed-only.
+- `create_reminders` validates each item, resolves `ref` in the in-memory memo,
+  creates the reminder, sets Urgent, reads Urgent back, and deletes the new
+  reminder if Urgent cannot be confirmed. A failed rollback delete returns
+  `rollback_failed` with the reminder id in the message.
+- `update_reminders` validates each patch, checks that the id is active, captures
+  the previous title, due, and notes, applies the patch, sets and reads back
+  Urgent, and restores the previous values if Urgent cannot be confirmed. A
+  failed restore returns `rollback_failed` with the reminder id in the message.
+  Updating an untimed reminder is refused with `invalid_argument`.
+- `delete_reminders` checks that each id is active before deleting it; completed
+  and unknown ids report `not_active`.
+- Results are aligned by index and best effort: one failed item never stops the
+  rest of the batch.
+
+## Ref memo
+
+`ref` maps to reminder ids in a process-memory `HashMap`. A create whose ref maps
+to an active reminder returns that id and echoes the ref without creating a
+duplicate. If the mapped reminder is completed or deleted, the ref creates a new
+reminder and updates the memo. Without a ref, every create makes a new reminder.
+
+## Canary
+
+`Service::new` runs the canary at startup. The canary creates a reminder titled
+`Reminders Bridge Canary` due about ten years from the clock value, sets Urgent,
+reads it back, and deletes it. Any failure attempts a cleanup delete, stores the
+failure in the last canary result, and reports it through `LogSink::error`.
+`Service::tick_canary` runs the canary again when 24 hours have passed since the
+last run, for the server loop wired in Phase 6. A concurrent run request while a
+canary is already in progress is skipped instead of starting a second canary.
+`list_reminders` attaches the last stored result as its top-level `canary` field.
+
+## CLI
+
+`reminders-bridge --check` loads the config from
+`~/Library/Application Support/reminders-bridge/config.json`, prints the
+preflight report, and exits 0 on success and 1 on failure; unknown arguments exit
+2. Without `--check` the CLI currently reports that the server is not wired yet;
+Phase 6 replaces that branch with the rmcp server.
+
+## Trade-offs
+
+- An FFI `update` error is treated as leaving the stored reminder unchanged,
+  because the Objective-C implementation commits the update in one EventKit save;
+  restore runs only after a successful apply followed by an Urgent failure.
+- Preflight's read-only ReminderKit read is skipped when the list is empty
+  because `rf_get_urgent` needs a reminder identifier; the startup canary then
+  exercises the write/read/delete path before the server accepts requests.
+- The CLI links the Linux FFI stub now; Phase 6 selects the Mac FFI dylib for the
+  Mac binary.

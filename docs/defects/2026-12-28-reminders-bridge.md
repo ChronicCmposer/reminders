@@ -4,7 +4,7 @@ Format: `R<phase>-NN` entries for phases 0-11, with severity (`Critical`/`High`/
 
 The implementing phase owns implementation verification, review, defect classification, and defect logging for its scope. Append entries; never rewrite historical entries. Mirror entries to `/root/dev/reminders/.ralph/20261228T012801Z-reminders-bridge/defects.md`. Write `No defects found.` plus what was checked when a phase finds none.
 
-Completed phases: Phase 0, Phase 1, Phase 2, Phase 3
+Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4
 
 ## Phase 0 — Repository and build bootstrap — 2026-12-28
 
@@ -141,3 +141,45 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3
 - Evidence: `third_party/` still contains the `toml`, `toml_datetime`, `toml_parser`, `toml_writer`, `serde_spanned`, and `winnow` pins added in commit 8d4680f; none are wired in `MODULE.bazel` after the config format changed to JSON.
 - Description: Obsolete TOML parser pins remain in the repository without being referenced.
 - Resolution or next step: left untouched to preserve pre-existing work outside the Phase 3 scope; remove them when the pin inventory is cleaned up. No runtime or build impact.
+
+## Phase 4 — Mac service logic: preflight, operations, rollback, ref memo, canary — 2026-12-28
+
+### R4-01
+- Severity: Medium
+- Category: Canary concurrency / duplicate side effects
+- Status: fixed
+- Evidence: `Canary::run` and `Canary::tick` had no in-flight guard and could be called through the shared `Service`; two overlapping calls would each see `last_run_at` due, create two canaries, and race updates to `last_result`. Fixed code adds an `AtomicBool` single-flight guard with a drop guard; `canary_runs_single_flight_when_already_running` blocks one canary at create, calls `run_canary` concurrently, and asserts one creation and the stored result before and after release.
+- Description: Concurrent canary run requests could overlap and create duplicate temporary reminders.
+- Resolution or next step: `Canary::try_run` now uses compare-exchange on `running` and skips a concurrent request instead of starting a second run; `bazel test //core/bridge:service_tests --jobs=1` passes.
+
+### R4-02
+- Severity: Low
+- Category: Error mapping / update race
+- Status: fixed
+- Evidence: `update_patch` forwarded backend update errors by code; a reminder deleted or completed between the active pre-check and the backend update returned `not_found` instead of the plan's `not_active` for unknown or completed ids. `update_maps_apply_race_not_found_to_not_active` injects a backend update `not_found` and asserts the item result is `not_active`.
+- Description: Update apply failures from a concurrent delete or completion could report `not_found`, inconsistent with the shared contract that completed and unknown ids report `not_active`.
+- Resolution or next step: update apply maps backend `not_found` and `not_active` to `not_active`; delete already did so. `bazel test //core/bridge:service_tests --jobs=1` passes.
+
+### R4-03
+- Severity: Info
+- Category: Concurrency / ref memo scope
+- Status: deferred
+- Evidence: `Service::ref_memo` is a process-memory `HashMap` guarded per access; create checks the memo, reads the list, then calls the backend create, so two concurrent creates with the same ref can both miss and create duplicates, and the map has no size bound. The plan specifies an in-memory map for retry idempotency and no concurrency requirement; sequential retry and inactive-id behavior are covered by `ref_memo_returns_existing_active_and_creates_fresh_for_inactive`.
+- Description: Concurrent creates for one ref are not serialized, and memo entries accumulate for the process lifetime.
+- Resolution or next step: accepted for Phase 4; revisit when Phase 6 wires concurrent MCP tool handlers and add per-ref single-flight or bounded memo behavior if needed.
+
+### R4-04
+- Severity: Info
+- Category: Preflight / read-only ReminderKit read
+- Status: deferred
+- Evidence: the FFI exposes no standalone read-only ReminderKit probe; `get_urgent` requires a reminder identifier, so `run_preflight` performs the read on the first active reminder and records `no reminders to read` for an empty list. `preflight_read_only_read_handles_empty_list_and_failure` covers both branches and the startup canary exercises write/read/delete before requests are served.
+- Description: On a list with no active reminders, preflight does not perform a ReminderKit read.
+- Resolution or next step: accepted for Phase 4; add a read-only store probe to `reminders-ffi` in a later revision if an empty-list preflight read is required.
+
+### R4-05
+- Severity: Info
+- Category: Preflight / iCloud list discriminator
+- Status: deferred
+- Evidence: `ReminderBackend::is_icloud_source` defaults to EventKit source type 2 (CalDAV) with case-insensitive title `iCloud`; the Open item from the plan's known-unverified list is not confirmed against the real store on the Mac.
+- Description: The iCloud discriminator has not been verified against the real EventKit source on macOS 26.
+- Resolution or next step: kept behind the backend trait so Phase 11 can adjust it without changing preflight logic; verify `source_type` and `source_title` values during Mac acceptance.

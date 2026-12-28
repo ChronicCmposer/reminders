@@ -1,1 +1,92 @@
+load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
 package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "reminders_service",
+    srcs = glob(["src/**/*.rs"]),
+    crate_name = "reminders_service",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    deps = [
+        "//core/libreminders:libreminders",
+        "@jiff//:jiff",
+    ],
+)
+
+rust_binary(
+    name = "reminders_bridge",
+    srcs = ["main.rs"],
+    crate_name = "reminders_bridge",
+    crate_root = "main.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+    ],
+)
+
+rust_test(
+    name = "service_test",
+    srcs = ["tests/service_test.rs"],
+    crate_name = "service_test",
+    crate_root = "tests/service_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+        "@jiff//:jiff",
+    ],
+)
+
+rust_test(
+    name = "preflight_test",
+    srcs = ["tests/preflight_test.rs"],
+    crate_name = "preflight_test",
+    crate_root = "tests/preflight_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+    ],
+)
+
+rust_test(
+    name = "cli_test",
+    srcs = ["tests/cli_test.rs"],
+    crate_name = "cli_test",
+    crate_root = "tests/cli_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+    ],
+)
+
+rust_test(
+    name = "ffi_backend_test",
+    srcs = ["tests/ffi_backend_test.rs"],
+    crate_name = "ffi_backend_test",
+    crate_root = "tests/ffi_backend_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+    ],
+)
+
+test_suite(
+    name = "service_tests",
+    tests = [
+        ":cli_test",
+        ":ffi_backend_test",
+        ":preflight_test",
+        ":service_test",
+    ],
+)
