@@ -53,17 +53,23 @@ all four responsibilities are complete:
    rules, including contract compatibility, error and secret handling, bounded waits
    and buffers, comment-free sources, ownership/modes (`999:992`, directories `0770`,
    files `0660`, including inside `.git`), and no host tools in Bazel actions.
-4. **Classify and log defects** in `/root/dev/reminders/docs/defects/2026-12-28-reminders-bridge.md`
-   (created in Phase 0). Use IDs `R<phase>-NN` (e.g. `R2-01`). Record an entry for
-   every defect and write `No defects found.` when none are found. Each entry states
-   severity (`Critical`, `High`, `Medium`, `Low`, or `Info`), category, status
-   (`open`, `fixed`, `deferred`, or `blocked`), evidence, description, and resolution
-   or next step. Open `Critical` or `High` defects block the next phase. Fixed
-   defects with testable behaviour get a regression test.
+4. **Classify and log defects** in the phase's defect log. Use IDs `R<phase>-NN`
+   (e.g. `R2-01`). Record an entry for every defect and write `No defects found.`
+   when none are found. Each entry states severity (`Critical`, `High`, `Medium`,
+   `Low`, or `Info`), category, status (`open`, `fixed`, `deferred`, or `blocked`),
+   evidence, description, and resolution or next step. Open `Critical` or `High`
+   defects block the next phase. Fixed defects with testable behaviour get a
+   regression test.
 
-Git rules:
+Defect logs, appended to and never rewritten:
 
-- Commit locally at the end of each phase after review and defect logging.
+- Repository log: `/root/dev/reminders/docs/defects/2026-12-28-reminders-bridge.md`
+- Run-local mirror: `/root/dev/reminders/.ralph/20261228T012801Z-reminders-bridge/defects.md`
+
+Git and repository rules:
+
+- Commit locally in `reminders` at the end of each phase after review and defect
+  logging.
 - Do not push, tag, publish, or deploy during any phase.
 - Never force-push and never rewrite existing history.
 - Do not add a `WORKSPACE` file. Run no host `tar`, `unzip`, `patch`, `curl`,
@@ -71,6 +77,10 @@ Git rules:
 - Keep all Starlark, Rust, Go, C, and header source files comment-free.
 - Hermetic tests use committed fixtures and loopback mocks; tests that need the Mac
   are manual and listed in Phase 11.
+- Use `--jobs=1` for heavy Rust compilation or linking.
+- Keep the run-local and repository plan copies synchronized:
+  `.ralph/20261228T012801Z-reminders-bridge/implementation-plan.md` and
+  `docs/plans/2026-12-28-reminders-bridge.md`.
 
 ## Context and Decisions
 
@@ -100,281 +110,154 @@ Git rules:
 | OpenCode plugin: thin `plugins/reminders-bridge/index.ts` calling `ctx.mcp.transform(...)` to register the `reminders` MCP server (`type: local`, command `/data/reminders-bridge/bin/reminders-mcp`, env `REMINDERS_BRIDGE_CA`, `REMINDERS_BRIDGE_CERT`, `REMINDERS_BRIDGE_KEY`) | Plugin discovery works without editing `opencode.jsonc` | Q26, Q27 |
 | Client certificate bundle travels via the shared folder: `/root/Downloads/reminders-bridge/client/{ca.crt,client.crt,client.key}` written by the Mac `deploy`; the Linux `deploy` installs them to `/data/reminders-bridge/` (0600) | Channel that works without SSH | Q20 |
 
-## Phase 0 — Repository and build bootstrap
+## Phases
+
+### Phase 0: Repository and build bootstrap
 
 Goal: a Bazel workspace that builds and tests Rust on linux-arm64 with the pinned
 Rust 1.92.0 toolchain, the repo layout and conventions in place, the defect log open.
 
-Tasks:
+- [ ] R0.1 `MODULE.bazel` following `hue-lights`: `rules_rs` 0.2.5 with Rust 1.92.0, edition 2024; `rules_cc` 0.2.29; `bazel_skylib` 1.9.2; `platforms` 1.1.0; `rules_pkg` 1.3.0; `llvm` 0.8.27 where the cross toolchain needs it.
+- [ ] R0.2 `.bazelrc` and `platforms/BUILD.bazel` (host `linux_aarch64`, `macos_arm64` as needed).
+- [ ] R0.3 Directory layout: `src/core` (reminders-core), `src/ffi` (C ABI, ObjC, stub), `src/mac` (reminders-bridge), `src/linux` (reminders-mcp), `src/deploy`, `src/plugin`, `third_party/`, `rules/`, `tools/`, `docs/`.
+- [ ] R0.4 `AGENTS.md` with the conventions from this plan (ownership, comment-free sources, no WORKSPACE, Bazel-only actions, phase protocol, commit/no-push rules).
+- [ ] R0.5 `docs/defects/2026-12-28-reminders-bridge.md` with the entry format header.
+- [ ] R0.6 A smoke Rust library + test in `src/core`.
+- [ ] R0.7 Verify: `bazel test //... --jobs=1`; `bazel build //src/core:...`.
+- [ ] R0.8 Review and log defects (`R0-NN` or `No defects found.` with what was checked); commit locally.
 
-- `MODULE.bazel` following `hue-lights`: `rules_rs` 0.2.5 with Rust 1.92.0, edition
-  2024; `rules_cc` 0.2.29; `bazel_skylib` 1.9.2; `platforms` 1.1.0; `rules_pkg` 1.3.0;
-  `llvm` 0.8.27 where the cross toolchain needs it.
-- `.bazelrc`, `platforms/BUILD.bazel` (host `linux_aarch64`, `macos_arm64` as needed).
-- Directory layout: `src/core` (reminders-core), `src/ffi` (C ABI, ObjC, stub),
-  `src/mac` (reminders-bridge), `src/linux` (reminders-mcp), `src/deploy`,
-  `src/plugin`, `third_party/`, `rules/`, `tools/`, `docs/`.
-- `AGENTS.md` with the conventions from this plan (ownership, comment-free sources,
-  no WORKSPACE, Bazel-only actions, phase protocol, commit/no-push rules).
-- `docs/defects/2026-12-28-reminders-bridge.md` with the entry format header.
-- A smoke Rust library + test in `src/core`.
-
-Verify: `bazel test //...`; `bazel build //src/core:...`.
-
-## Phase 1 — Darwin Objective-C cross toolchain and PureDarwin pins
+### Phase 1: Darwin Objective-C cross toolchain and PureDarwin pins
 
 Goal: build an arm64 Mach-O dylib from Objective-C on Linux, hermetically, without
 Swift and without an Apple SDK.
 
-Tasks:
+- [ ] R1.1 Reuse the pins and launcher technique from the `reminders-swift-spike` worktree (`tools/repositories.bzl`): swift.org Swift 6.4.4 Ubuntu 24.04 aarch64 toolchain (clang, `llvm-objdump`, `llvm-libtool-darwin`), Rust 1.92.0 `rust-lld` as `ld64.lld`, Ubuntu 24.04 loader rootfs for the tool binaries.
+- [ ] R1.2 Pin PureDarwin at commit `98171a8289b8ded2a52f7ffebe0f8f68ce372f11`: `src/Frameworks/EventKit/EventKit.h`, its x86_64 `EventKit.exports` list, the Foundation/objc/Darwin headers and module maps needed to compile ObjC (no Swift resource directory, no propertize step).
+- [ ] R1.3 `rules/objc_darwin.bzl`: clang `-target arm64-apple-macos14.0 -isysroot <sdk> -fobjc-arc -fmodules`, `.tbd` stub generation from export lists (emitting `arm64-macos` targets), link with `ld64.lld`, `install_name`.
+- [ ] R1.4 A smoke `.m`/`.h` pair compiled to `//src/ffi:smoke_dylib`.
+- [ ] R1.5 Verify: `bazel build //src/ffi:smoke_dylib`; `llvm-objdump --macho --private-headers` shows arm64 Mach-O dylib 6; `--dylibs-used` shows EventKit; `--exports-trie` shows the test export.
+- [ ] R1.6 Review and log defects (`R1-NN` or `No defects found.` with what was checked); commit locally.
 
-- Reuse the pins and launcher technique from the `reminders-swift-spike` worktree
-  (`tools/repositories.bzl`): swift.org Swift 6.4.4 Ubuntu 24.04 aarch64 toolchain
-  (clang, `llvm-objdump`, `llvm-libtool-darwin`), Rust 1.92.0 `rust-lld` as
-  `ld64.lld`, Ubuntu 24.04 loader rootfs for the tool binaries.
-- Pin PureDarwin at commit `98171a8289b8ded2a52f7ffebe0f8f68ce372f11`:
-  `src/Frameworks/EventKit/EventKit.h`, its x86_64 `EventKit.exports` list, the
-  Foundation/objc/Darwin headers and module maps needed to compile ObjC (no Swift
-  resource directory, no propertize step).
-- `rules/objc_darwin.bzl`: clang `-target arm64-apple-macos14.0 -isysroot <sdk>
-  -fobjc-arc -fmodules`, `.tbd` stub generation from export lists (emitting
-  `arm64-macos` targets), link with `ld64.lld`, `install_name`.
-- A smoke `.m`/`.h` pair compiled to `//src/ffi:smoke_dylib`.
-
-Verify: `bazel build //src/ffi:smoke_dylib`;
-`llvm-objdump --macho --private-headers` shows arm64 Mach-O dylib 6;
-`--dylibs-used` shows EventKit; `--exports-trie` shows the test export.
-
-## Phase 2 — reminders-ffi: C ABI, EventKit, ReminderKit shim, Linux stub
+### Phase 2: reminders-ffi: C ABI, EventKit, ReminderKit shim, Linux stub
 
 Goal: the single C ABI both the Rust bridge (Mac) and the Linux tests use.
 
-Tasks:
+- [ ] R2.1 `src/ffi/include/reminders_ffi.h`: C ABI functions for preflight (authorization status, selectors-present probe), list incomplete reminders of a calendar id, create reminder (calendar id, title, due RFC 3339 string, notes), update reminder (id + fields), delete reminder (id), get/set urgent (id, bool), a string-free function; error codes enumerated; strings owned by the caller via `rf_string_free`.
+- [ ] R2.2 `src/ffi/reminders.m`: EventKit store with serial access; authorization (`authorizationStatusForEntityType` / `requestFullAccessToReminders…`); `predicateForIncompleteReminders…` for the list; `EKReminder` create with `dueDateComponents` (explicit timezone) and `EKAlarm absoluteDate`; save with `commit:true`; lookups by `calendarItemIdentifier`; delete.
+- [ ] R2.3 `src/ffi/reminderkit_shim.m`: `dlopen` ReminderKit, look up `REMStore`, `REMSaveRequest`, `REMReminder`, `urgentAlarmContext`, `setIsUrgentStateEnabledForCurrentUser:`, `isUrgentStateEnabledForCurrentUser`; set + read back; report missing selectors for preflight.
+- [ ] R2.4 `src/ffi/stub.c`: in-memory implementation with deterministic ids for Linux tests.
+- [ ] R2.5 Verify: `bazel build //src/ffi:reminders_ffi_dylib` (Mach-O exports the C ABI); `bazel test //src/ffi:stub_test`.
+- [ ] R2.6 Review and log defects (`R2-NN` or `No defects found.` with what was checked); commit locally.
 
-- `src/ffi/include/reminders_ffi.h`: C ABI functions for preflight (authorization
-  status, selectors-present probe), list incomplete reminders of a calendar id,
-  create reminder (calendar id, title, due RFC 3339 string, notes), update reminder
-  (id + fields), delete reminder (id), get/set urgent (id, bool), a string-free
-  function; error codes enumerated; strings owned by the caller via `rf_string_free`.
-- `src/ffi/reminders.m`: EventKit store with serial access; authorization
-  (`authorizationStatusForEntityType` / `requestFullAccessToReminders…`);
-  `predicateForIncompleteReminders…` for the list; `EKReminder` create with
-  `dueDateComponents` (explicit timezone) and `EKAlarm absoluteDate`; save with
-  `commit:true`; lookups by `calendarItemIdentifier`; delete.
-- `src/ffi/reminderkit_shim.m`: `dlopen` ReminderKit, look up `REMStore`,
-  `REMSaveRequest`, `REMReminder`, `urgentAlarmContext`,
-  `setIsUrgentStateEnabledForCurrentUser:`, `isUrgentStateEnabledForCurrentUser`;
-  set + read back; report missing selectors for preflight.
-- `src/ffi/stub.c`: in-memory implementation with deterministic ids for Linux tests.
-
-Verify: `bazel build //src/ffi:reminders_ffi_dylib` (Mach-O exports the C ABI);
-`bazel test //src/ffi:stub_test`.
-
-## Phase 3 — reminders-core: shared schema, validation, config
+### Phase 3: reminders-core: shared schema, validation, config
 
 Goal: tool input/output types, error codes, due validation and `config.toml` parsing
 in one crate used by both binaries.
 
-Tasks:
+- [ ] R3.1 Error code enum incl. `invalid_due`, `due_too_soon`, `list_not_found`, `not_icloud`, `not_active`, `urgent_unconfirmed`, `rollback_failed`, `not_found`, `config_unknown_key`, `config_invalid`, `interface_not_found`, `interface_ambiguous`, `bridge_unreachable`, `bridge_timeout`, `mac_unavailable`, `internal_error`, `unauthorized`.
+- [ ] R3.2 serde types for the four tools' arguments and per-item results; `ref` semantics; JSON schemas derived with `schemars`.
+- [ ] R3.3 RFC 3339 parsing with mandatory explicit offset; lead-time check against a supplied "now"; `create_reminders`/`update_reminders` item validation.
+- [ ] R3.4 `config.toml` struct with defaults, unknown-key rejection, validation; PKI path constants.
+- [ ] R3.5 Pin `serde`, `serde_json`, `toml`, `jiff` (or equivalent), `schemars` in `third_party/`.
+- [ ] R3.6 Verify: `bazel test //src/core:all --jobs=1`.
+- [ ] R3.7 Review and log defects (`R3-NN` or `No defects found.` with what was checked); commit locally.
 
-- Error code enum incl. `invalid_due`, `due_too_soon`, `list_not_found`,
-  `not_icloud`, `not_active`, `urgent_unconfirmed`, `rollback_failed`, `not_found`,
-  `config_unknown_key`, `config_invalid`, `interface_not_found`,
-  `interface_ambiguous`, `bridge_unreachable`, `bridge_timeout`,
-  `mac_unavailable`, `internal_error`, `unauthorized`.
-- serde types for the four tools' arguments and per-item results; `ref` semantics;
-  JSON schemas derived with `schemars`.
-- RFC 3339 parsing with mandatory explicit offset; lead-time check against a supplied
-  "now"; `create_reminders`/`update_reminders` item validation.
-- `config.toml` struct with defaults, unknown-key rejection, validation; PKI path
-  constants.
-- Pin `serde`, `serde_json`, `toml`, `jiff` (or equivalent), `schemars` in
-  `third_party/`.
-
-Verify: `bazel test //src/core:all`.
-
-## Phase 4 — Mac service logic: preflight, operations, rollback, ref memo, canary
+### Phase 4: Mac service logic: preflight, operations, rollback, ref memo, canary
 
 Goal: all bridge behaviour that does not need a socket or a Mac, tested on Linux
 against the stub backend.
 
-Tasks:
+- [ ] R4.1 `ReminderBackend` trait over the FFI C ABI (impl for the real FFI and for a fake).
+- [ ] R4.2 Preflight: config load, interface check (Phase 7 supplies the function, injectable here), list resolve by exact title, prefer iCloud, cache `list_id`, refuse non-iCloud lists (`not_icloud`), FFI/selectors probe, read-only ReminderKit read.
+- [ ] R4.3 Operations: `list_reminders` (active only, four fields, canary field attached); `create_reminders` (validation, create, set Urgent, read back, rollback on failure, ref memo); `update_reminders` (presence check, nothing to change = error, old value capture, apply, set Urgent, read back, restore on failure); `delete_reminders` (active check, delete). Per-item results aligned by index, best effort.
+- [ ] R4.4 `ref` memo: `HashMap<String, String>` in process memory; ref to an inactive id creates fresh.
+- [ ] R4.5 Canary: run at startup and every 24 h; title, due ≈ now + 10 years; set Urgent, read back, delete; last result stored; failures logged at error level.
+- [ ] R4.6 CLI: `reminders-bridge --check` prints preflight results and exits 0/non-zero; without `--check` runs the server (wired in Phase 6).
+- [ ] R4.7 Verify: `bazel test //src/mac:service_tests --jobs=1` (rollback both ways, validation table, ref semantics, canary success/failure, per-item alignment).
+- [ ] R4.8 Review and log defects (`R4-NN` or `No defects found.` with what was checked); commit locally.
 
-- `ReminderBackend` trait over the FFI C ABI (impl for the real FFI and for a fake).
-- Preflight: config load, interface check (Phase 7 supplies the function, injectable
-  here), list resolve by exact title, prefer iCloud, cache `list_id`, refuse non-iCloud
-  lists (`not_icloud`), FFI/selectors probe, read-only ReminderKit read.
-- Operations: `list_reminders` (active only, four fields, canary field attached);
-  `create_reminders` (validation, create, set Urgent, read back, rollback on failure,
-  ref memo); `update_reminders` (presence check, nothing to change = error, old value
-  capture, apply, set Urgent, read back, restore on failure); `delete_reminders`
-  (active check, delete). Per-item results aligned by index, best effort.
-- `ref` memo: `HashMap<String, String>` in process memory; ref to an inactive id
-  creates fresh.
-- Canary: run at startup and every 24 h; title, due ≈ now + 10 years; set Urgent,
-  read back, delete; last result stored; failures logged at error level.
-- CLI: `reminders-bridge --check` prints preflight results and exits 0/non-zero;
-  without `--check` runs the server (wired in Phase 6).
-
-Verify: `bazel test //src/mac:service_tests` (rollback both ways, validation table,
-ref semantics, canary success/failure, per-item alignment).
-
-## Phase 5 — PKI and mTLS transport
+### Phase 5: PKI and mTLS transport
 
 Goal: generate the private CA, server and client certificates, and terminate mTLS
 with rustls.
 
-Tasks:
+- [ ] R5.1 `src/core/pki` (or `src/deploy`): generation and loading with `rcgen` + `ring`: CA (CN, 10 years), server cert with SANs `DNS:<LocalHostName>.local` and `DNS:*.local`, client cert CN `opencode-connor-debian`; PEM files 0600; never overwrite existing files; `--check`-style validation of an existing set.
+- [ ] R5.2 Server TLS: rustls acceptor requiring a client cert signed by the CA; client TLS: rustls identity + CA store; SNI `SERVER_NAME` option set to the SRV target.
+- [ ] R5.3 Tests: handshake succeeds with a valid client; fails with no client cert, wrong CA, wrong server name.
+- [ ] R5.4 Verify: `bazel test //src/core:pki_tests //src/core:tls_tests --jobs=1`.
+- [ ] R5.5 Review and log defects (`R5-NN` or `No defects found.` with what was checked); commit locally.
 
-- `src/core/pki` (or `src/deploy`): generation and loading with `rcgen` + `ring`:
-  CA (CN, 10 years), server cert with SANs `DNS:<LocalHostName>.local` and
-  `DNS:*.local`, client cert CN `opencode-connor-debian`; PEM files 0600; never
-  overwrite existing files; `--check`-style validation of an existing set.
-- Server TLS: rustls acceptor requiring a client cert signed by the CA; client TLS:
-  rustls identity + CA store; SNI `SERVER_NAME` option set to the SRV target.
-- Tests: handshake succeeds with a valid client; fails with no client cert, wrong CA,
-  wrong server name.
-
-Verify: `bazel test //src/core:pki_tests //src/core:tls_tests`.
-
-## Phase 6 — Mac bridge: MCP server (rmcp), logging, wiring
+### Phase 6: Mac bridge: MCP server (rmcp), logging, wiring
 
 Goal: the `reminders-bridge` binary serving the four rmcp tools over mTLS on the
 detected interface: everything except Bonjour registration and the real app bundle.
 
-Tasks:
+- [ ] R6.1 Pin `rmcp` (features `server`, `transport-streamable-http-server`, `macros`; `default-features = false`) and its dependency tree (`rmcp-macros`, `schemars`, `jiff`, `uuid`, `rand`, `tokio-stream`, `sse-stream`, `async-trait`, `pastey`, `thiserror`, `serde_path_to_error`, `unicode-general-category`, `futures`, `tracing-appender`, `tracing-subscriber`, `time`, `crossbeam-channel`, `symlink`); lift existing pins from `hue-lights` where present.
+- [ ] R6.2 `StreamableHttpService` wrapped by hyper + rustls on the interface's IPv4 address, route `/mcp`, port 0 (ephemeral) unless config sets one.
+- [ ] R6.3 Tools with rmcp `#[tool_router]`; descriptions carry the constraints (timed only, Urgent automatic, RFC 3339 with offset, lead time, ids from `list_reminders`, per-item errors, `canary` meaning); `instructions` exactly the minimal line.
+- [ ] R6.4 Error mapping to per-item codes; logging via `tracing-appender` rotating file in Application Support (`log_level` from config).
+- [ ] R6.5 `src/mac/main.rs`: argument handling (`--check` vs serve), config path constant.
+- [ ] R6.6 Verify: `bazel test //src/mac:mcp_tests --jobs=1` (in-process rmcp client over loopback with test PKI: tools/list schema snapshot, create/update/delete/list happy paths, invalid due, lead time, rollback, canary field) and `bazel build //src/mac:reminders_bridge`.
+- [ ] R6.7 Review and log defects (`R6-NN` or `No defects found.` with what was checked); commit locally.
 
-- Pin `rmcp` (features `server`, `transport-streamable-http-server`, `macros`;
-  `default-features = false`) and its dependency tree (`rmcp-macros`, `schemars`,
-  `jiff`, `uuid`, `rand`, `tokio-stream`, `sse-stream`, `async-trait`, `pastey`,
-  `thiserror`, `serde_path_to_error`, `unicode-general-category`, `futures`,
-  `tracing-appender`, `tracing-subscriber`, `time`, `crossbeam-channel`, `symlink`);
-  lift existing pins from `hue-lights` where present.
-- `StreamableHttpService` wrapped by hyper + rustls on the interface's IPv4 address,
-  route `/mcp`, port 0 (ephemeral) unless config sets one.
-- Tools with rmcp `#[tool_router]`; descriptions carry the constraints (timed only,
-  Urgent automatic, RFC 3339 with offset, lead time, ids from `list_reminders`,
-  per-item errors, `canary` meaning); `instructions` exactly the minimal line.
-- Error mapping to per-item codes; logging via `tracing-appender` rotating file in
-  Application Support (`log_level` from config).
-- `src/mac/main.rs`: argument handling (`--check` vs serve), config path constant.
-
-Verify: `bazel test //src/mac:mcp_tests` (in-process rmcp client over loopback with
-test PKI: tools/list schema snapshot, create/update/delete/list happy paths, invalid
-due, lead time, rollback, canary field) and `bazel build //src/mac:reminders_bridge`.
-
-## Phase 7 — Bonjour advertisement and interface binding
+### Phase 7: Bonjour advertisement and interface binding
 
 Goal: the Mac advertises `_reminders-bridge._tcp` on the Parallels interface only and
 re-registers when the interface changes.
 
-Tasks:
+- [ ] R7.1 ObjC functions in `reminders-ffi`: `rf_bonjour_register(interface_index, port, service_name, txt_path, txt_version, callback)` over `DNSServiceRegister` (TXT `path=/mcp`, `v=1`); deregister on shutdown.
+- [ ] R7.2 Interface detection in Rust (`getifaddrs` or an ObjC helper): pick the single IPv4 address inside `advertise_subnet`; map to `bridge100`-style index; log the choice; re-check periodically and re-register/re-bind when the interface changes; emit `interface_not_found` / `interface_ambiguous` in `--check`.
+- [ ] R7.3 Listener binds that interface's IPv4 address (client uses IPv4 from the resolved set; IPv6 ignored).
+- [ ] R7.4 Sequence: preflight → bind listener → start MCP service → register Bonjour.
+- [ ] R7.5 Verify: `bazel test //src/mac:interface_tests --jobs=1` (selection logic on synthetic interfaces); `bazel build //src/mac:reminders_bridge`; manual Mac checks deferred to Phase 11.
+- [ ] R7.6 Review and log defects (`R7-NN` or `No defects found.` with what was checked); commit locally.
 
-- ObjC functions in `reminders-ffi`: `rf_bonjour_register(interface_index, port,
-  service_name, txt_path, txt_version, callback)` over `DNSServiceRegister`
-  (TXT `path=/mcp`, `v=1`); deregister on shutdown.
-- Interface detection in Rust (`getifaddrs` or an ObjC helper): pick the single IPv4
-  address inside `advertise_subnet`; map to `bridge100`-style index; log the choice;
-  re-check periodically and re-register/re-bind when the interface changes; emit
-  `interface_not_found` / `interface_ambiguous` in `--check`.
-- Listener binds that interface's IPv4 address (decided: client uses IPv4 from the
-  resolved set; IPv6 ignored).
-- Sequence: preflight → bind listener → start MCP service → register Bonjour.
-
-Verify: `bazel test //src/mac:interface_tests` (selection logic on synthetic
-interfaces); `bazel build //src/mac:reminders_bridge`; manual Mac checks deferred to
-Phase 11.
-
-## Phase 8 — Container stdio bridge (`reminders-mcp`)
+### Phase 8: Container stdio bridge (`reminders-mcp`)
 
 Goal: the OpenCode-side stdio MCP server that proxies to the Mac.
 
-Tasks:
+- [ ] R8.1 rmcp stdio server (`transport-io`) declaring the four tools from `reminders-core`; `tools/call` forwarded through an rmcp Streamable HTTP client (`transport-streamable-http-client-reqwest`, rustls + client identity from `REMINDERS_BRIDGE_CA` / `REMINDERS_BRIDGE_CERT` / `REMINDERS_BRIDGE_KEY`).
+- [ ] R8.2 `mdns-sd` 0.23.x browse + resolve for `_reminders-bridge._tcp.local.`: pick the IPv4 address (not the first address blindly), total budget ~2 s; TLS server name = SRV target hostname; connect timeout ~5 s.
+- [ ] R8.3 Session reuse; on transport failure invalidate, re-resolve once, retry once, then return `bridge_unreachable` / `bridge_timeout` tool errors; next call tries again.
+- [ ] R8.4 `tools/list` and `initialize` never touch the network.
+- [ ] R8.5 Tests on Linux: in-process TLS server on loopback with test PKI (resolver injectable), success + unreachable + timeout + stale session paths.
+- [ ] R8.6 Verify: `bazel test //src/linux:all --jobs=1`; `bazel build //src/linux:reminders_mcp`.
+- [ ] R8.7 Review and log defects (`R8-NN` or `No defects found.` with what was checked); commit locally.
 
-- rmcp stdio server (`transport-io`) declaring the four tools from `reminders-core`;
-  `tools/call` forwarded through an rmcp Streamable HTTP client
-  (`transport-streamable-http-client-reqwest`, rustls + client identity from
-  `REMINDERS_BRIDGE_CA` / `REMINDERS_BRIDGE_CERT` / `REMINDERS_BRIDGE_KEY`).
-- `mdns-sd` 0.23.x browse + resolve for `_reminders-bridge._tcp.local.`: pick the
-  IPv4 address (not the first address blindly), total budget ~2 s; TLS server name =
-  SRV target hostname; connect timeout ~5 s.
-- Session reuse; on transport failure invalidate, re-resolve once, retry once, then
-  return `bridge_unreachable` / `bridge_timeout` tool errors; next call tries again.
-- `tools/list` and `initialize` never touch the network.
-- Tests on Linux: in-process TLS server on loopback with test PKI (resolver
-  injectable), success + unreachable + timeout + stale session paths.
-
-Verify: `bazel test //src/linux:all`; `bazel build //src/linux:reminders_mcp`.
-
-## Phase 9 — `deploy` tool
+### Phase 9: `deploy` tool
 
 Goal: one Rust binary, no arguments; the OS decides; idempotent; never runs
 `launchctl`, `codesign`, or keychain commands.
 
-Tasks:
+- [ ] R9.1 Input: the extracted release bundle directory next to the binary or in `~/Downloads/reminders-bridge/` (`BUILD-INFO`, `mac/…`, `linux/…`).
+- [ ] R9.2 macOS side: stage `~/Library/Application Support/reminders-bridge/{RemindersBridge.app,config.toml,pki/}` (app bundle from `mac/`, Info.plist included); generate PKI if missing (never overwrite); write `client/{ca.crt,client.crt,client.key}` into the bundle's `client/` directory; write `~/Library/LaunchAgents/cc.cmposer.reminders-bridge.plist`; run `RemindersBridge.app/Contents/MacOS/reminders-bridge --check`; print the keychain import/trust/`set-key-partition-list`/`codesign` commands and the `launchctl bootstrap gui/$UID …` / `kickstart -k` commands.
+- [ ] R9.3 Linux side: install `/data/reminders-bridge/bin/reminders-mcp` (0755), `ca.crt`, `client.crt`, `client.key` (0600; refuse overwrite of an existing key without `--force`), copy `linux/plugin/reminders-bridge/index.ts` into `/config/opencode/plugins/reminders-bridge/`, verify modes, print the reload hint.
+- [ ] R9.4 Tests: pure staging logic against temp dirs; idempotent re-run; PKI never overwritten; mode checks.
+- [ ] R9.5 Verify: `bazel test //src/deploy:all --jobs=1`; `bazel build //src/deploy:deploy`.
+- [ ] R9.6 Review and log defects (`R9-NN` or `No defects found.` with what was checked); commit locally.
 
-- Input: the extracted release bundle directory next to the binary or in
-  `~/Downloads/reminders-bridge/` (`BUILD-INFO`, `mac/…`, `linux/…`).
-- macOS side: stage `~/Library/Application Support/reminders-bridge/{RemindersBridge.app,config.toml,pki/}`
-  (app bundle from `mac/`, Info.plist included); generate PKI if missing (never
-  overwrite); write `client/{ca.crt,client.crt,client.key}` into the bundle's
-  `client/` directory; write `~/Library/LaunchAgents/cc.cmposer.reminders-bridge.plist`;
-  run `RemindersBridge.app/Contents/MacOS/reminders-bridge --check`; print the
-  keychain import/trust/`set-key-partition-list`/`codesign` commands and the
-  `launchctl bootstrap gui/$UID …` / `kickstart -k` commands.
-- Linux side: install `/data/reminders-bridge/bin/reminders-mcp` (0755),
-  `ca.crt`, `client.crt`, `client.key` (0600; refuse overwrite of an existing key
-  without `--force`), copy `linux/plugin/reminders-bridge/index.ts` into
-  `/config/opencode/plugins/reminders-bridge/`, verify modes, print the reload hint.
-- Tests: pure staging logic against temp dirs; idempotent re-run; PKI never
-  overwritten; mode checks.
-
-Verify: `bazel test //src/deploy:all`; `bazel build //src/deploy:deploy`.
-
-## Phase 10 — OpenCode plugin and release bundle
+### Phase 10: OpenCode plugin and release bundle
 
 Goal: the thin plugin and the Bazel-produced bundle that `deploy` consumes.
 
-Tasks:
+- [ ] R10.1 `src/plugin/reminders-bridge/index.ts`: `ctx.mcp.transform(...)` registering `reminders` as `{type: "local", command: ["/data/reminders-bridge/bin/reminders-mcp"], environment: {REMINDERS_BRIDGE_CA, REMINDERS_BRIDGE_CERT, REMINDERS_BRIDGE_KEY}, pool: true}` (confirm the exact V2 plugin API and option names against the installed OpenCode docs/source before writing).
+- [ ] R10.2 Bazel package rule building the release bundle with the Phase 9 layout: `deploy` (linux-arm64 and darwin-arm64 builds), `BUILD-INFO` (commit, build time, sha256 of members), `mac/RemindersBridge.app/…`, `mac/config.toml`, `mac/cc.cmposer.reminders-bridge.plist`, `linux/bin/reminders-mcp`, `linux/plugin/reminders-bridge/index.ts`; a target to stage it into the shared `/root/Downloads/reminders-bridge/` directory.
+- [ ] R10.3 Plugin file contains no logic beyond registration.
+- [ ] R10.4 Verify: `bazel build //:release_bundle`; inspect the tree; `deploy`'s own check on the staged bundle.
+- [ ] R10.5 Review and log defects (`R10-NN` or `No defects found.` with what was checked); commit locally.
 
-- `src/plugin/reminders-bridge/index.ts`: `ctx.mcp.transform(...)` registering
-  `reminders` as `{type: "local", command: ["/data/reminders-bridge/bin/reminders-mcp"],
-  environment: {REMINDERS_BRIDGE_CA, REMINDERS_BRIDGE_CERT, REMINDERS_BRIDGE_KEY}, pool: true}`
-  (confirm the exact V2 plugin API and option names against the installed OpenCode
-  docs/source before writing).
-- Bazel package rule building `reminders-bridge.tar` (or directory) with the layout
-  from Phase 9: `deploy` (linux-arm64 and darwin-arm64 builds), `BUILD-INFO` (commit,
-  build time, sha256 of members), `mac/RemindersBridge.app/…`, `mac/config.toml`,
-  `mac/cc.cmposer.reminders-bridge.plist`, `linux/bin/reminders-mcp`,
-  `linux/plugin/reminders-bridge/index.ts`; a target to stage it into the shared
-  `/root/Downloads/reminders-bridge/` directory.
-- Plugin file contains no logic beyond registration.
-
-Verify: `bazel build //:release_bundle`; inspect the tree; `deploy`'s own check on
-the staged bundle.
-
-## Phase 11 — Mac end-to-end acceptance, docs, closeout
+### Phase 11: Mac end-to-end acceptance, docs, closeout
 
 Goal: a human-run acceptance pass on the Mac, the README, and the defect log closed.
 
-Tasks (manual on the Mac, using the bundle staged in `~/Downloads/reminders-bridge/`):
-
-- Run `deploy`: confirm staging, printed keychain/`codesign`/`launchctl` commands,
-  `--check` output.
-- Import/trust the signing cert; sign; `launchctl bootstrap`; approve Reminders and
-  Local Network prompts; confirm the app is `fullAccess`.
-- Confirm Bonjour from the container: `list_reminders` works through OpenCode's
-  `reminders` MCP server after a reload; canary `ok` in the first response.
-- Create a timed reminder; confirm it is Urgent on the Mac UI and the read-back;
-  update title/due; delete; rollback path via a deliberately bad item; `due_too_soon`;
-  wrong list rejection in `--check`; Mac asleep/sleep `bridge_unreachable`.
-- Rebuild/redeploy sanity: second `deploy` does not overwrite PKI/config; rebuild
-  + re-sign keeps the TCC grant.
-- README: install, commands, troubleshooting (TCC, Local Network, interface,
-  keychain), and the decided constraints.
-
-Verify: the acceptance checklist above, recorded in the phase's defect log; final
-`bazel test //...` on the container.
+- [ ] R11.1 Manual on the Mac, using the bundle staged in `~/Downloads/reminders-bridge/`: run `deploy`; confirm staging, printed keychain/`codesign`/`launchctl` commands, `--check` output.
+- [ ] R11.2 Import/trust the signing cert; sign; `launchctl bootstrap`; approve Reminders and Local Network prompts; confirm the app is `fullAccess`.
+- [ ] R11.3 Confirm Bonjour from the container: `list_reminders` works through OpenCode's `reminders` MCP server after a reload; canary `ok` in the first response.
+- [ ] R11.4 Create a timed reminder; confirm it is Urgent on the Mac UI and the read-back; update title/due; delete; rollback path via a deliberately bad item; `due_too_soon`; wrong list rejection in `--check`; Mac asleep/sleep `bridge_unreachable`.
+- [ ] R11.5 Rebuild/redeploy sanity: second `deploy` does not overwrite PKI/config; rebuild + re-sign keeps the TCC grant.
+- [ ] R11.6 README: install, commands, troubleshooting (TCC, Local Network, interface, keychain), and the decided constraints.
+- [ ] R11.7 Verify: the acceptance checklist above, recorded in the phase's defect log; final `bazel test //... --jobs=1` on the container.
+- [ ] R11.8 Review and log defects (`R11-NN` or `No defects found.` with what was checked); commit locally.
 
 ## Known unverified items (carried from spikes)
 
