@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "rustls_platform_verifier-module-extension.bzl",
+])
+
+alias(
+    name = "rustls_platform_verifier",
+    actual = "@rustls_platform_verifier//:rustls_platform_verifier",
+)

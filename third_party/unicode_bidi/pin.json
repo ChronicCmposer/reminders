@@ -1,0 +1,11 @@
+{
+  "name": "unicode_bidi",
+  "version": "0.3.18",
+  "upstream": "https://static.crates.io/crates/unicode-bidi/unicode-bidi-0.3.18.crate",
+  "sha256": "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "unicode-bidi-0.3.18.crate",
+  "source_only": true,
+  "strip_prefix": "unicode-bidi-0.3.18",
+  "license": "MIT OR Apache-2.0"
+}

@@ -1,1 +1,55 @@
+load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
 package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "reminders_mcp_lib",
+    srcs = glob(["src/**/*.rs"]),
+    crate_name = "reminders_mcp_lib",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    deps = [
+        "//core/libreminders:libreminders",
+        "@async_trait//:async_trait",
+        "@mdns_sd//:mdns_sd",
+        "@reqwest//:reqwest",
+        "@rmcp//:rmcp",
+        "@rustls//:rustls",
+        "@serde_json//:serde_json",
+        "@tokio//:tokio",
+    ],
+)
+
+rust_binary(
+    name = "reminders_mcp",
+    srcs = ["main.rs"],
+    crate_name = "reminders_mcp",
+    crate_root = "main.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_mcp_lib",
+        "@tokio//:tokio",
+    ],
+)
+
+rust_test(
+    name = "bridge_test",
+    srcs = ["tests/bridge_test.rs"],
+    crate_name = "bridge_test",
+    crate_root = "tests/bridge_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_mcp_lib",
+        "//core/bridge:reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+        "@async_trait//:async_trait",
+        "@mdns_sd//:mdns_sd",
+        "@rmcp//:rmcp",
+        "@serde_json//:serde_json",
+        "@tokio//:tokio",
+        "@tokio_util//:tokio_util",
+    ],
+)

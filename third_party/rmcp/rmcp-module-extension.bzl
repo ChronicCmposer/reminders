@@ -69,6 +69,7 @@ rust_library(
         "README.md",
     ],
     crate_features = [
+        "__reqwest",
         "client",
         "client-side-sse",
         "macros",
@@ -77,7 +78,9 @@ rust_library(
         "server-side-http",
         "tower",
         "transport-async-rw",
+        "transport-io",
         "transport-streamable-http-client",
+        "transport-streamable-http-client-reqwest",
         "transport-streamable-http-server",
         "transport-streamable-http-server-session",
         "transport-worker",
@@ -86,7 +89,7 @@ rust_library(
     crate_root = "src/lib.rs",
     edition = "2024",
     rustc_flags = [
-        '--check-cfg=cfg(feature, values("client","client-side-sse","macros","schemars","server","server-side-http","tower","transport-async-rw","transport-streamable-http-client","transport-streamable-http-server","transport-streamable-http-server-session","transport-worker"))',
+        '--check-cfg=cfg(feature, values("__reqwest","client","client-side-sse","macros","schemars","server","server-side-http","tower","transport-async-rw","transport-io","transport-streamable-http-client","transport-streamable-http-client-reqwest","transport-streamable-http-server","transport-streamable-http-server-session","transport-worker"))',
     ],
     version = "%s",
     deps = [
@@ -104,6 +107,7 @@ rust_library(
         "@percent_encoding//:percent_encoding",
         "@pin_project_lite//:pin_project_lite",
         "@rand//:rand",
+        "@reqwest//:reqwest",
         "@rmcp_macros//:rmcp_macros",
         "@schemars//:schemars",
         "@serde//:serde",

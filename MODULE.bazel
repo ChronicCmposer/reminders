@@ -465,3 +465,119 @@ use_repo(unicode_normalization, "unicode_normalization")
 uuid = use_extension("//third_party/uuid:uuid-module-extension.bzl", "uuid")
 uuid.archive(name = "uuid")
 use_repo(uuid, "uuid")
+
+base64_022 = use_extension("//third_party/base64_022:base64_022-module-extension.bzl", "base64_022")
+base64_022.archive(name = "base64_022")
+use_repo(base64_022, "base64_022")
+
+bitflags = use_extension("//third_party/bitflags:bitflags-module-extension.bzl", "bitflags")
+bitflags.archive(name = "bitflags")
+use_repo(bitflags, "bitflags")
+
+encoding_rs = use_extension("//third_party/encoding_rs:encoding_rs-module-extension.bzl", "encoding_rs")
+encoding_rs.archive(name = "encoding_rs")
+use_repo(encoding_rs, "encoding_rs")
+
+fastrand = use_extension("//third_party/fastrand:fastrand-module-extension.bzl", "fastrand")
+fastrand.archive(name = "fastrand")
+use_repo(fastrand, "fastrand")
+
+flume = use_extension("//third_party/flume:flume-module-extension.bzl", "flume")
+flume.archive(name = "flume")
+use_repo(flume, "flume")
+
+fnv = use_extension("//third_party/fnv:fnv-module-extension.bzl", "fnv")
+fnv.archive(name = "fnv")
+use_repo(fnv, "fnv")
+
+form_urlencoded = use_extension("//third_party/form_urlencoded:form_urlencoded-module-extension.bzl", "form_urlencoded")
+form_urlencoded.archive(name = "form_urlencoded")
+use_repo(form_urlencoded, "form_urlencoded")
+
+h2 = use_extension("//third_party/h2:h2-module-extension.bzl", "h2")
+h2.archive(name = "h2")
+use_repo(h2, "h2")
+
+hyper_rustls = use_extension("//third_party/hyper_rustls:hyper_rustls-module-extension.bzl", "hyper_rustls")
+hyper_rustls.archive(name = "hyper_rustls")
+use_repo(hyper_rustls, "hyper_rustls")
+
+idna = use_extension("//third_party/idna:idna-module-extension.bzl", "idna")
+idna.archive(name = "idna")
+use_repo(idna, "idna")
+
+if_addrs = use_extension("//third_party/if_addrs:if_addrs-module-extension.bzl", "if_addrs")
+if_addrs.archive(name = "if_addrs")
+use_repo(if_addrs, "if_addrs")
+
+ipnet = use_extension("//third_party/ipnet:ipnet-module-extension.bzl", "ipnet")
+ipnet.archive(name = "ipnet")
+use_repo(ipnet, "ipnet")
+
+log = use_extension("//third_party/log:log-module-extension.bzl", "log")
+log.archive(name = "log")
+use_repo(log, "log")
+
+mdns_sd = use_extension("//third_party/mdns_sd:mdns_sd-module-extension.bzl", "mdns_sd")
+mdns_sd.archive(name = "mdns_sd")
+use_repo(mdns_sd, "mdns_sd")
+
+mime = use_extension("//third_party/mime:mime-module-extension.bzl", "mime")
+mime.archive(name = "mime")
+use_repo(mime, "mime")
+
+openssl_probe = use_extension("//third_party/openssl_probe:openssl_probe-module-extension.bzl", "openssl_probe")
+openssl_probe.archive(name = "openssl_probe")
+use_repo(openssl_probe, "openssl_probe")
+
+reqwest = use_extension("//third_party/reqwest:reqwest-module-extension.bzl", "reqwest")
+reqwest.archive(name = "reqwest")
+use_repo(reqwest, "reqwest")
+
+rustls_native_certs = use_extension("//third_party/rustls_native_certs:rustls_native_certs-module-extension.bzl", "rustls_native_certs")
+rustls_native_certs.archive(name = "rustls_native_certs")
+use_repo(rustls_native_certs, "rustls_native_certs")
+
+rustls_platform_verifier = use_extension("//third_party/rustls_platform_verifier:rustls_platform_verifier-module-extension.bzl", "rustls_platform_verifier")
+rustls_platform_verifier.archive(name = "rustls_platform_verifier")
+use_repo(rustls_platform_verifier, "rustls_platform_verifier")
+
+ryu = use_extension("//third_party/ryu:ryu-module-extension.bzl", "ryu")
+ryu.archive(name = "ryu")
+use_repo(ryu, "ryu")
+
+serde_urlencoded = use_extension("//third_party/serde_urlencoded:serde_urlencoded-module-extension.bzl", "serde_urlencoded")
+serde_urlencoded.archive(name = "serde_urlencoded")
+use_repo(serde_urlencoded, "serde_urlencoded")
+
+socket_pktinfo = use_extension("//third_party/socket_pktinfo:socket_pktinfo-module-extension.bzl", "socket_pktinfo")
+socket_pktinfo.archive(name = "socket_pktinfo")
+use_repo(socket_pktinfo, "socket_pktinfo")
+
+spin = use_extension("//third_party/spin:spin-module-extension.bzl", "spin")
+spin.archive(name = "spin")
+use_repo(spin, "spin")
+
+sync_wrapper = use_extension("//third_party/sync_wrapper:sync_wrapper-module-extension.bzl", "sync_wrapper")
+sync_wrapper.archive(name = "sync_wrapper")
+use_repo(sync_wrapper, "sync_wrapper")
+
+tower = use_extension("//third_party/tower:tower-module-extension.bzl", "tower")
+tower.archive(name = "tower")
+use_repo(tower, "tower")
+
+tower_http = use_extension("//third_party/tower_http:tower_http-module-extension.bzl", "tower_http")
+tower_http.archive(name = "tower_http")
+use_repo(tower_http, "tower_http")
+
+tower_layer = use_extension("//third_party/tower_layer:tower_layer-module-extension.bzl", "tower_layer")
+tower_layer.archive(name = "tower_layer")
+use_repo(tower_layer, "tower_layer")
+
+unicode_bidi = use_extension("//third_party/unicode_bidi:unicode_bidi-module-extension.bzl", "unicode_bidi")
+unicode_bidi.archive(name = "unicode_bidi")
+use_repo(unicode_bidi, "unicode_bidi")
+
+url = use_extension("//third_party/url:url-module-extension.bzl", "url")
+url.archive(name = "url")
+use_repo(url, "url")

@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "unicode_bidi-module-extension.bzl",
+])
+
+alias(
+    name = "unicode_bidi",
+    actual = "@unicode_bidi//:unicode_bidi",
+)

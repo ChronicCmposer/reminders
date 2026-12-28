@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "base64_022-module-extension.bzl",
+])
+
+alias(
+    name = "base64_022",
+    actual = "@base64_022//:base64",
+)

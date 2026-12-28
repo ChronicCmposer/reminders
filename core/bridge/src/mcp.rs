@@ -4,6 +4,11 @@ use libreminders::{
     BatchResult, CreateRemindersArgs, DeleteRemindersArgs, ErrorDetail, ListRemindersArgs,
     ListRemindersResult, SERVER_INSTRUCTIONS, UpdateRemindersArgs,
 };
+pub use libreminders::{SERVER_NAME, SERVER_VERSION};
+use libreminders::{
+    CREATE_REMINDERS_DESCRIPTION, DELETE_REMINDERS_DESCRIPTION, LIST_REMINDERS_DESCRIPTION,
+    UPDATE_REMINDERS_DESCRIPTION,
+};
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{CallToolResult, Implementation, ServerCapabilities, ServerConfig};
@@ -12,18 +17,6 @@ use rmcp::transport::streamable_http_server::{StreamableHttpServerConfig, Stream
 use rmcp::{Json, ServerHandler, tool, tool_handler, tool_router};
 
 use crate::service::Service;
-
-pub const SERVER_NAME: &str = "reminders-bridge";
-pub const SERVER_VERSION: &str = "0.1.0";
-
-pub const LIST_REMINDERS_DESCRIPTION: &str =
-    "List incomplete timed reminders in the configured Reminders list. Returns reminders with `id`, `title`, `due` (RFC 3339 with explicit offset), optional `notes`, plus a top-level `canary` object `{ok, checked_at, error?}` reporting the last Mac ReminderKit urgent-flag health check.";
-pub const CREATE_REMINDERS_DESCRIPTION: &str =
-    "Create reminders in the configured list. Only timed reminders are supported: each `due` is RFC 3339 with an explicit offset and must be at least `min_lead_seconds` (default 120 seconds, 2 minutes) in the future. Created reminders are marked Urgent automatically. Returns one per-item result in input order: success has `ok:true`, `id`, and optional echoed `ref`; failure has `ok:false`, `error`, and `message`.";
-pub const UPDATE_REMINDERS_DESCRIPTION: &str =
-    "Update existing reminders by `id` (get ids from list_reminders). Only active timed reminders can be updated; omitted fields keep their previous values. A changed `due` is RFC 3339 with an explicit offset and must be at least `min_lead_seconds` (default 120 seconds, 2 minutes) in the future. Updated reminders are marked Urgent automatically. Returns one per-item result in input order: success has `ok:true` and `id`; failure has `ok:false`, `error`, and `message`.";
-pub const DELETE_REMINDERS_DESCRIPTION: &str =
-    "Delete reminders by `id` (get ids from list_reminders). Only active timed reminders can be deleted. Returns one per-item result in input order: success has `ok:true` and `id`; failure has `ok:false`, `error`, and `message`.";
 
 #[derive(Clone)]
 pub struct BridgeServer {

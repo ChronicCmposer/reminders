@@ -3,14 +3,10 @@ use std::ptr::null_mut;
 use std::sync::{Arc, Mutex};
 
 use libreminders::{ErrorCode, ErrorDetail};
+pub use libreminders::{SERVICE_NAME, SERVICE_TYPE, TXT_PATH, TXT_VERSION};
 
 use crate::log::LogSink;
 use crate::preflight::InterfaceSelection;
-
-pub const SERVICE_TYPE: &str = "_reminders-bridge._tcp";
-pub const SERVICE_NAME: &str = "Reminders Bridge";
-pub const TXT_PATH: &str = "/mcp";
-pub const TXT_VERSION: &str = "1";
 
 const RF_OK: i32 = 0;
 

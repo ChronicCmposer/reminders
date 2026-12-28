@@ -1,0 +1,11 @@
+{
+  "name": "openssl_probe",
+  "version": "0.2.0",
+  "upstream": "https://static.crates.io/crates/openssl-probe/openssl-probe-0.2.0.crate",
+  "sha256": "9f50d9b3dabb09ecd771ad0aa242ca6894994c130308ca3d7684634df8037391",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "openssl-probe-0.2.0.crate",
+  "source_only": true,
+  "strip_prefix": "openssl-probe-0.2.0",
+  "license": "MIT/Apache-2.0"
+}

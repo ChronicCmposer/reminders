@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "encoding_rs-module-extension.bzl",
+])
+
+alias(
+    name = "encoding_rs",
+    actual = "@encoding_rs//:encoding_rs",
+)

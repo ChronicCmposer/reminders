@@ -1,0 +1,11 @@
+{
+  "name": "fnv",
+  "version": "1.0.7",
+  "upstream": "https://static.crates.io/crates/fnv/fnv-1.0.7.crate",
+  "sha256": "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "fnv-1.0.7.crate",
+  "source_only": true,
+  "strip_prefix": "fnv-1.0.7",
+  "license": "Apache-2.0 / MIT"
+}

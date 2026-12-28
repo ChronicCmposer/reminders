@@ -69,6 +69,7 @@ rust_library(
         "client",
         "default",
         "http1",
+        "http2",
         "server",
     ],
     crate_name = "hyper",
@@ -86,7 +87,9 @@ rust_library(
     deps = [
         "@atomic_waker//:atomic_waker",
         "@bytes//:bytes",
+        "@futures_channel//:futures_channel",
         "@futures_core//:futures_core",
+        "@h2//:h2",
         "@http//:http",
         "@http_body//:http_body",
         "@httparse//:httparse",

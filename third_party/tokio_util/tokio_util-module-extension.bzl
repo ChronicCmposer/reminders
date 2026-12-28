@@ -68,6 +68,8 @@ rust_library(
     crate_features = [
         "codec",
         "default",
+        "io",
+        "libc",
     ],
     crate_name = "tokio_util",
     crate_root = "src/lib.rs",

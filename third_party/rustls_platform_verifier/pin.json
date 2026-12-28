@@ -1,0 +1,11 @@
+{
+  "name": "rustls_platform_verifier",
+  "version": "0.6.2",
+  "upstream": "https://static.crates.io/crates/rustls-platform-verifier/rustls-platform-verifier-0.6.2.crate",
+  "sha256": "1d99feebc72bae7ab76ba994bb5e121b8d83d910ca40b36e0921f53becc41784",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "rustls-platform-verifier-0.6.2.crate",
+  "source_only": true,
+  "strip_prefix": "rustls-platform-verifier-0.6.2",
+  "license": "MIT OR Apache-2.0"
+}

@@ -68,6 +68,7 @@ rust_library(
     crate_features = [
         "bytes",
         "default",
+        "fs",
         "io-std",
         "io-util",
         "libc",

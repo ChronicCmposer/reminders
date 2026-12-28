@@ -11,6 +11,16 @@ pub const TOOL_DELETE_REMINDERS: &str = "delete_reminders";
 pub const TOOL_LIST_REMINDERS: &str = "list_reminders";
 pub const SERVER_INSTRUCTIONS: &str =
     "Call list_reminders first. `due` is RFC 3339 with an explicit offset.";
+pub const SERVER_NAME: &str = "reminders-bridge";
+pub const SERVER_VERSION: &str = "0.1.0";
+pub const LIST_REMINDERS_DESCRIPTION: &str =
+    "List incomplete timed reminders in the configured Reminders list. Returns reminders with `id`, `title`, `due` (RFC 3339 with explicit offset), optional `notes`, plus a top-level `canary` object `{ok, checked_at, error?}` reporting the last Mac ReminderKit urgent-flag health check.";
+pub const CREATE_REMINDERS_DESCRIPTION: &str =
+    "Create reminders in the configured list. Only timed reminders are supported: each `due` is RFC 3339 with an explicit offset and must be at least `min_lead_seconds` (default 120 seconds, 2 minutes) in the future. Created reminders are marked Urgent automatically. Returns one per-item result in input order: success has `ok:true`, `id`, and optional echoed `ref`; failure has `ok:false`, `error`, and `message`.";
+pub const UPDATE_REMINDERS_DESCRIPTION: &str =
+    "Update existing reminders by `id` (get ids from list_reminders). Only active timed reminders can be updated; omitted fields keep their previous values. A changed `due` is RFC 3339 with an explicit offset and must be at least `min_lead_seconds` (default 120 seconds, 2 minutes) in the future. Updated reminders are marked Urgent automatically. Returns one per-item result in input order: success has `ok:true` and `id`; failure has `ok:false`, `error`, and `message`.";
+pub const DELETE_REMINDERS_DESCRIPTION: &str =
+    "Delete reminders by `id` (get ids from list_reminders). Only active timed reminders can be deleted. Returns one per-item result in input order: success has `ok:true` and `id`; failure has `ok:false`, `error`, and `message`.";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

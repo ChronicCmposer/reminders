@@ -270,3 +270,29 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6,
 - Evidence: `server::bind` binds the selected interface IPv4 address and `SO_REUSEADDR` but does not set `IP_BOUND_IF`, and `rf_bonjour_register` scopes DNS-SD to the detected interface index; the spike suggested `IP_BOUND_IF` as an extra scope restriction while keeping mTLS as the real gate.
 - Description: Packets arriving on another interface addressed to the selected IPv4 address are still accepted by the listener; Bonjour advertisement itself is scoped to the interface index.
 - Resolution or next step: accepted for Phase 7 per the plan's decision to bind the interface IPv4 address and rely on mTLS; revisit `IP_BOUND_IF` in Phase 11 if interface scoping needs tightening.
+
+## Phase 8 — Container stdio bridge (`reminders-mcp`) — 2026-12-28
+
+### R8-01
+- Severity: Medium
+- Category: Error classification / mTLS
+- Status: fixed
+- Evidence: the initial `tls_rejection_returns_unauthorized_without_retry` test returned `bridge_unreachable` with message `reminders bridge transport failed: Transport [...] error: Client error: error sending request ...` and retried the resolve step. rmcp's `StreamableHttpError::Client(reqwest::Error)` does not expose its inner error through `Error::source()`, and hyper-rustls wraps the rustls certificate error in `std::io::Error` whose `get_ref()` holds the structured rustls error; `has_rustls_error` walked only `source()`.
+- Description: TLS certificate/CA rejection (and other reqwest-wrapped TLS failures) was classified as a retryable transport failure instead of `unauthorized`, causing an unnecessary re-resolve/retry and the wrong error code for the client.
+- Resolution or next step: `core/mcp/src/client.rs` now inspects `StreamableHttpError::Client`'s reqwest error and `has_rustls_error` also descends into `std::io::Error::get_ref()`; the regression test asserts `code == "unauthorized"` and exactly one resolver call; `bazel test //core/mcp:bridge_test --jobs=1` passes (10 tests).
+
+### R8-02
+- Severity: Low
+- Category: Build tooling / pin metadata messages
+- Status: fixed
+- Evidence: 16 new `third_party/*/*-module-extension.bzl` files copied the `socket2` template error message (`socket2 is a source-only pin`) in their `source_only` validation branch, even though their pin paths and crate names differ.
+- Description: Pin validation failures for the new crates would report the wrong crate name, making build failures misleading.
+- Resolution or next step: the error messages now name each pin directory; `grep -R "socket2 is a source-only pin" third_party` matches only `third_party/socket2/socket2-module-extension.bzl`; `bazel build //core/mcp:reminders_mcp --jobs=1` passes.
+
+### R8-03
+- Severity: Info
+- Category: Verification / real mDNS and Mac end-to-end
+- Status: deferred
+- Evidence: Phase 8 tests use an injectable `FakeResolver` and an in-process TLS server on loopback with test PKI; `MdnsResolver` compiles and its `ScopedIp::V4` selection is unit-tested via `select_ipv4`, but no test browses a real `_reminders-bridge._tcp.local.` record or performs a real mTLS handshake against the Mac bridge with deployed certificates.
+- Description: Real Bonjour discovery, connect timeout, session reuse, and certificate validation against the macOS bridge are unverified until a Mac is reachable.
+- Resolution or next step: perform the end-to-end Mac/container checks in Phase 11 acceptance; the loopback tests and the earlier Linux mdns-sd spike cover the pieces independently.

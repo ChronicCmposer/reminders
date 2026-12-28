@@ -1,0 +1,11 @@
+{
+  "name": "rustls_native_certs",
+  "version": "0.8.5",
+  "upstream": "https://static.crates.io/crates/rustls-native-certs/rustls-native-certs-0.8.5.crate",
+  "sha256": "4a073f5dc7469f984c52ad2752b63b0807745133b6de880b7b64c1ac4c48aec4",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "rustls-native-certs-0.8.5.crate",
+  "source_only": true,
+  "strip_prefix": "rustls-native-certs-0.8.5",
+  "license": "Apache-2.0 OR ISC OR MIT"
+}

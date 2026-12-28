@@ -1,0 +1,11 @@
+{
+  "name": "hyper_rustls",
+  "version": "0.27.11",
+  "upstream": "https://static.crates.io/crates/hyper-rustls/hyper-rustls-0.27.11.crate",
+  "sha256": "9c0534eaceb2efbacd90cfc1e9263d6b58a94340cafa4f0c3f093181ff5826a1",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "hyper-rustls-0.27.11.crate",
+  "source_only": true,
+  "strip_prefix": "hyper-rustls-0.27.11",
+  "license": "Apache-2.0 OR ISC OR MIT"
+}

@@ -19,7 +19,7 @@ fn crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
 
 pub fn server_config(pki: &PkiPaths) -> Result<ServerConfig, PkiError> {
     let provider = crypto_provider();
-    let roots = Arc::new(load_root_store(pki)?);
+    let roots = Arc::new(load_root_store_path(&pki.ca_cert)?);
     let verifier = WebPkiClientVerifier::builder_with_provider(roots, provider.clone())
         .build()
         .map_err(|error| PkiError::Tls(format!("client certificate verifier: {error}")))?;
@@ -34,10 +34,18 @@ pub fn server_config(pki: &PkiPaths) -> Result<ServerConfig, PkiError> {
 }
 
 pub fn client_config(pki: &PkiPaths) -> Result<ClientConfig, PkiError> {
+    client_config_from_paths(&pki.ca_cert, &pki.client_cert, &pki.client_key)
+}
+
+pub fn client_config_from_paths(
+    ca_path: &Path,
+    cert_path: &Path,
+    key_path: &Path,
+) -> Result<ClientConfig, PkiError> {
     let provider = crypto_provider();
-    let roots = load_root_store(pki)?;
-    let certificate = load_certificate(&pki.client_cert)?;
-    let key = load_private_key(&pki.client_key)?;
+    let roots = load_root_store_path(ca_path)?;
+    let certificate = load_certificate(cert_path)?;
+    let key = load_private_key(key_path)?;
     ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|error| PkiError::Tls(error.to_string()))?
@@ -161,10 +169,10 @@ fn load_private_key(path: &Path) -> Result<PrivateKeyDer<'static>, PkiError> {
     })
 }
 
-fn load_root_store(pki: &PkiPaths) -> Result<RootCertStore, PkiError> {
+fn load_root_store_path(path: &Path) -> Result<RootCertStore, PkiError> {
     let mut roots = RootCertStore::empty();
     roots
-        .add(load_certificate(&pki.ca_cert)?)
+        .add(load_certificate(path)?)
         .map_err(|error| PkiError::Tls(format!("CA certificate: {error}")))?;
     Ok(roots)
 }
