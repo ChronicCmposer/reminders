@@ -37,6 +37,8 @@ are manual and listed in the plan's Phase 11.
 - `core/mcp`: `reminders-mcp` Rust stdio bridge (container side).
 - `core/index.ts`: OpenCode plugin (single file; registers the `reminders` MCP server).
 - `deploy/`: `deploy` Rust binary.
+- `platforms/`: platform definitions (`BUILD.bazel`).
+- `toolchains/`: toolchain aliases registered in `MODULE.bazel` (`BUILD.bazel`).
 - `third_party/`: per-crate pins and overlays.
 - `rules/`: shared Bazel rules.
 - `tools/`: repository build tooling.

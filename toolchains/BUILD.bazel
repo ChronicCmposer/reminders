@@ -1,0 +1,17 @@
+alias(
+    name = "cc_linux_aarch64",
+    actual = "@llvm_toolchains//:linux_aarch64_to_linux_aarch64",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "cc_linux_aarch64_to_macos_aarch64",
+    actual = "@llvm_toolchains//:linux_aarch64_to_macos_aarch64",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "rust_linux_aarch64",
+    actual = "@default_rust_toolchains//rustc:default_linux_aarch64_to_non_bpf_targets_1_92_0",
+    visibility = ["//visibility:public"],
+)

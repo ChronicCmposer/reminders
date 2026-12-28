@@ -22,10 +22,25 @@ rules_rust = use_extension("@rules_rs//rs:rules_rust.bzl", "rules_rust")
 use_repo(rules_rust, "rules_rust")
 
 toolchain = use_extension("@llvm//extensions:toolchain.bzl", "toolchain")
+toolchain.exec(
+    arch = "aarch64",
+    os = "linux",
+)
+toolchain.target(
+    arch = "aarch64",
+    os = "linux",
+)
+toolchain.target(
+    arch = "aarch64",
+    os = "macos",
+)
 use_repo(toolchain, "llvm_toolchains")
 
-register_toolchains("@llvm_toolchains//:linux_aarch64_to_linux_aarch64")
-register_toolchains("@default_rust_toolchains//rustc:default_linux_aarch64_to_non_bpf_targets_1_92_0")
+register_toolchains(
+    "//toolchains:cc_linux_aarch64",
+    "//toolchains:cc_linux_aarch64_to_macos_aarch64",
+    "//toolchains:rust_linux_aarch64",
+)
 
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.download(version = "1.27.4")
