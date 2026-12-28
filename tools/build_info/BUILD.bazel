@@ -5,7 +5,6 @@ package(default_visibility = ["//visibility:public"])
 go_binary(
     name = "build_info_writer",
     srcs = ["build_info_writer.go"],
-    pure = "on",
 )
 
 go_test(
@@ -15,5 +14,4 @@ go_test(
         "build_info_writer.go",
         "build_info_writer_test.go",
     ],
-    pure = "on",
 )

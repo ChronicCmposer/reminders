@@ -8,7 +8,6 @@ go_binary(
         "bundle.go",
         "main.go",
     ],
-    pure = "on",
 )
 
 go_binary(
@@ -18,7 +17,6 @@ go_binary(
         "main.go",
     ],
     data = ["//:release_bundle"],
-    pure = "on",
 )
 
 go_test(
@@ -28,5 +26,4 @@ go_test(
         "bundle.go",
         "bundle_test.go",
     ],
-    pure = "on",
 )

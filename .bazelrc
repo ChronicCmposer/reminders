@@ -1,10 +1,11 @@
 common --color=yes
+common --trim_test_configuration=false
 test --test_output=errors
 
 try-import %workspace%/.bazelrc.user
 
-build --workspace_status_command=./bazel-out/aarch64-fastbuild/bin/third_party/workspace_tools/workspace_status
-build:release --workspace_status_command="./bazel-out/aarch64-fastbuild/bin/third_party/workspace_tools/workspace_status --stamped --branch main"
+build --workspace_status_command=./bazel-bin/third_party/workspace_tools/workspace_status
+build:release --workspace_status_command="./bazel-bin/third_party/workspace_tools/workspace_status --stamped --branch main"
 
 build --platforms=//platforms:linux_aarch64
 build --extra_execution_platforms=//platforms:linux_aarch64

@@ -1,52 +1,17 @@
-def _deploy_transition_impl(settings, attr):
+def _release_transition_impl(settings, attr):
     return {
         "linux": {
             "//command_line_option:platforms": "//platforms:linux_aarch64",
-            "//command_line_option:platform_suffix": settings["//command_line_option:platform_suffix"],
         },
         "macos": {
             "//command_line_option:platforms": "//platforms:macos_arm64",
-            "//command_line_option:platform_suffix": "macos",
         },
     }
 
-_deploy_transition = transition(
-    implementation = _deploy_transition_impl,
-    inputs = ["//command_line_option:platform_suffix"],
-    outputs = [
-        "//command_line_option:platforms",
-        "//command_line_option:platform_suffix",
-    ],
-)
-
-def _mac_transition_impl(settings, attr):
-    return {
-        "//command_line_option:platforms": "//platforms:macos_arm64",
-        "//command_line_option:platform_suffix": "macos",
-    }
-
-_mac_transition = transition(
-    implementation = _mac_transition_impl,
+_release_transition = transition(
+    implementation = _release_transition_impl,
     inputs = [],
-    outputs = [
-        "//command_line_option:platforms",
-        "//command_line_option:platform_suffix",
-    ],
-)
-
-def _linux_transition_impl(settings, attr):
-    return {
-        "//command_line_option:platforms": "//platforms:linux_aarch64",
-        "//command_line_option:platform_suffix": settings["//command_line_option:platform_suffix"],
-    }
-
-_linux_transition = transition(
-    implementation = _linux_transition_impl,
-    inputs = ["//command_line_option:platform_suffix"],
-    outputs = [
-        "//command_line_option:platforms",
-        "//command_line_option:platform_suffix",
-    ],
+    outputs = ["//command_line_option:platforms"],
 )
 
 def _single_file(target, description):
@@ -58,9 +23,9 @@ def _single_file(target, description):
 def _release_bundle_impl(ctx):
     deploy_linux = _single_file(ctx.split_attr.deploy["linux"], "deploy linux")
     deploy_macos = _single_file(ctx.split_attr.deploy["macos"], "deploy macos")
-    mac_bridge = _single_file(ctx.attr.mac_bridge[0], "mac bridge")
-    mac_dylib = _single_file(ctx.attr.mac_dylib[0], "mac dylib")
-    linux_mcp = _single_file(ctx.attr.linux_mcp[0], "linux mcp")
+    mac_bridge = _single_file(ctx.split_attr.mac_bridge["macos"], "mac bridge")
+    mac_dylib = _single_file(ctx.split_attr.mac_dylib["macos"], "mac dylib")
+    linux_mcp = _single_file(ctx.split_attr.linux_mcp["linux"], "linux mcp")
 
     out = ctx.actions.declare_directory(ctx.label.name)
     args = ctx.actions.args()
@@ -114,15 +79,15 @@ release_bundle = rule(
             mandatory = True,
         ),
         "deploy": attr.label(
-            cfg = _deploy_transition,
+            cfg = _release_transition,
             mandatory = True,
         ),
         "linux_mcp": attr.label(
-            cfg = _linux_transition,
+            cfg = _release_transition,
             mandatory = True,
         ),
         "mac_bridge": attr.label(
-            cfg = _mac_transition,
+            cfg = _release_transition,
             mandatory = True,
         ),
         "mac_config": attr.label(
@@ -130,7 +95,7 @@ release_bundle = rule(
             mandatory = True,
         ),
         "mac_dylib": attr.label(
-            cfg = _mac_transition,
+            cfg = _release_transition,
             mandatory = True,
         ),
         "mac_info_plist": attr.label(
