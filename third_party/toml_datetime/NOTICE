@@ -1,7 +1,0 @@
-The `toml_datetime` crate 1.1.3+spec-1.1.0 is licensed under MIT OR Apache-2.0.
-
-Upstream: https://static.crates.io/crates/toml_datetime/toml_datetime-1.1.3+spec-1.1.0.crate
-SHA-256: 173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49
-
-The source is fetched and verified at build time and is not committed to this
-repository.

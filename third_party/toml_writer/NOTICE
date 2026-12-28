@@ -1,7 +1,0 @@
-The `toml_writer` crate 1.2.0+spec-1.1.0 is licensed under MIT OR Apache-2.0.
-
-Upstream: https://static.crates.io/crates/toml_writer/toml_writer-1.2.0+spec-1.1.0.crate
-SHA-256: 009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a
-
-The source is fetched and verified at build time and is not committed to this
-repository.
