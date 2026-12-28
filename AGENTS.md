@@ -40,7 +40,7 @@ are manual and listed in the plan's Phase 11.
 - `platforms/`: platform definitions (`BUILD.bazel`).
 - `toolchains/`: toolchain aliases registered in `MODULE.bazel` (`BUILD.bazel`).
 - `third_party/`: per-crate pins and overlays.
-- `rules/`: shared Bazel rules.
+- `rules/`: all custom Bazel rules and Starlark transitions (own `BUILD.bazel`; load and instantiate them from other packages).
 - `tools/`: repository build tooling.
 - `docs/`: plans, spikes, and defect logs.
 
