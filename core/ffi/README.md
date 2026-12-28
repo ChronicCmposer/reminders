@@ -29,8 +29,10 @@ header is `core/ffi/include/reminders_ffi.h`. The Mac implementation is
 - `rf_create_reminder`, `rf_update_reminder`, and `rf_delete_reminder` operate
   on incomplete reminders. Completed or unknown ids return
   `RF_ERR_NOT_ACTIVE` or `RF_ERR_NOT_FOUND`.
-- `rf_set_urgent` sets the ReminderKit Urgent flag, saves synchronously, then
-  fetches the reminder again and reads the flag back. A mismatch returns
+- `rf_set_urgent` sets the ReminderKit Urgent flag through
+  `REMReminderChangeItem.urgentAlarmContext.setIsUrgentStateEnabledForCurrentUser:`,
+  saves synchronously, then fetches the reminder again and reads
+  `REMReminder.urgentAlarmContext.isUrgentStateEnabledForCurrentUser` back. A mismatch returns
   `RF_ERR_URGENT_UNCONFIRMED`. A missing ReminderKit framework, class, or
   selector returns `RF_ERR_URGENT_UNAVAILABLE`.
 - `rf_reminderkit_probe` returns `RF_OK` when ReminderKit loads and every

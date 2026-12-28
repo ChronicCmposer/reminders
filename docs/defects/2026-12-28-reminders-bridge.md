@@ -382,3 +382,11 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6,
 - Evidence: still without Mac runtime evidence: (a) Local Network prompt from the installed app path and denial behavior, (b) `codesign` without a keychain dialog after `set-key-partition-list`, (c) the real iCloud `EKSource` type/title discriminator (`R4-05`), (d) `bridge100` name/index churn and re-registration timing (`R7-03`), (e) live mDNS/mTLS end-to-end (`R8-03`, `R9-01`, `R10-06`), and (f) real release commit stamping in `BUILD-INFO` (`R10-05`). The README documents the expected behavior and troubleshooting for each.
 - Description: These items are known and documented but cannot be resolved on Linux; they depend on the deferred Mac acceptance run.
 - Resolution or next step: confirm or adjust during the Mac acceptance run from `R11-01`; keep the README troubleshooting current with the findings.
+
+### R11-03
+- Severity: High
+- Category: FFI / ReminderKit selector path
+- Status: fixed
+- Evidence: Mac `reminders-bridge --check` failed with `FAIL reminderkit probe: urgent_unconfirmed: ReminderKit probe failed: missing REMReminder.isUrgentStateEnabledForCurrentUser`. The Urgent getter lives on `REMReminderUrgentAlarmContext` (`REMReminder.urgentAlarmContext.isUrgentStateEnabledForCurrentUser`), not directly on `REMReminder`. `core/ffi/reminderkit_shim.m` now probes `REMReminderUrgentAlarmContext.isUrgentStateEnabledForCurrentUser` and reads the flag through the `urgentAlarmContext` object. `bazel build --platforms=//platforms:macos_arm64 --jobs=1 //core/ffi:reminders_ffi_dylib` passed, and `bazel test //core/ffi:stub_test //core/bridge:ffi_backend_test //core/bridge:service_tests --jobs=1 --test_output=errors` passed (5 tests).
+- Description: Preflight rejected a valid macOS 26 ReminderKit implementation because it looked for the Urgent getter on `REMReminder` instead of the `REMReminderUrgentAlarmContext` returned by `urgentAlarmContext`.
+- Resolution or next step: rebuild and redeploy the Mac app, then rerun `reminders-bridge --check` on macOS to confirm `preflight: ok` and exercise Urgent readback.

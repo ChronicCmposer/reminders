@@ -60,6 +60,7 @@ static void rf_collect_missing(NSMutableArray<NSString *> *missing) {
     Class reminder_class = objc_getClass("REMReminder");
     Class change_class = objc_getClass("REMReminderChangeItem");
     Class urgent_class = objc_getClass("REMReminderUrgentAlarmContextChangeItem");
+    Class urgent_context_class = objc_getClass("REMReminderUrgentAlarmContext");
     Class object_id_class = objc_getClass("REMObjectID");
     if (!store_class) {
         [missing addObject:@"REMStore"];
@@ -85,9 +86,11 @@ static void rf_collect_missing(NSMutableArray<NSString *> *missing) {
         if (!rf_has_instance_method(reminder_class, "urgentAlarmContext")) {
             [missing addObject:@"REMReminder.urgentAlarmContext"];
         }
-        if (!rf_has_instance_method(reminder_class, "isUrgentStateEnabledForCurrentUser")) {
-            [missing addObject:@"REMReminder.isUrgentStateEnabledForCurrentUser"];
-        }
+    }
+    if (!urgent_context_class) {
+        [missing addObject:@"REMReminderUrgentAlarmContext"];
+    } else if (!rf_has_instance_method(urgent_context_class, "isUrgentStateEnabledForCurrentUser")) {
+        [missing addObject:@"REMReminderUrgentAlarmContext.isUrgentStateEnabledForCurrentUser"];
     }
     if (!change_class) {
         [missing addObject:@"REMReminderChangeItem"];
@@ -202,10 +205,14 @@ rf_status rf_reminderkit_get_urgent(const char *reminder_id, bool *out_urgent) {
             if (status != RF_OK) {
                 return status;
             }
-            if (![reminder respondsToSelector:@selector(isUrgentStateEnabledForCurrentUser)]) {
+            if (![reminder respondsToSelector:@selector(urgentAlarmContext)]) {
                 return RF_ERR_URGENT_UNAVAILABLE;
             }
-            *out_urgent = [reminder isUrgentStateEnabledForCurrentUser] ? true : false;
+            id context = [reminder urgentAlarmContext];
+            if (!context || ![context respondsToSelector:@selector(isUrgentStateEnabledForCurrentUser)]) {
+                return RF_ERR_URGENT_UNAVAILABLE;
+            }
+            *out_urgent = [context isUrgentStateEnabledForCurrentUser] ? true : false;
             return RF_OK;
         } @catch (NSException *exception) {
             (void)exception;

@@ -295,6 +295,13 @@ leaf:
 The private ReminderKit path needs no separate permission once Reminders access
 is granted.
 
+### ReminderKit probe
+
+`reminderkit probe` needs macOS 26 or newer, where the private ReminderKit framework exposes
+`REMReminder.urgentAlarmContext.isUrgentStateEnabledForCurrentUser`. If the probe reports
+missing classes or selectors, the macOS version does not provide the Urgent API. Rebuild and
+redeploy the Mac app after updating the bridge, then rerun `reminders-bridge --check`.
+
 ### Local Network
 
 The bridge advertises over Bonjour. If macOS asks for Local Network access,
