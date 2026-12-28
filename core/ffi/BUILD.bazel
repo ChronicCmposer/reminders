@@ -22,10 +22,12 @@ objc_darwin_dylib(
 objc_darwin_dylib(
     name = "reminders_ffi_dylib",
     srcs = [
+        "bonjour.m",
         "reminders.m",
         "reminderkit_shim.m",
     ],
     hdrs = [
+        "bonjour_dns_sd.h",
         "include/reminders_ffi.h",
         "reminderkit_shim.h",
     ],

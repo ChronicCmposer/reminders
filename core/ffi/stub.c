@@ -324,6 +324,41 @@ rf_status rf_set_urgent(const char *id, bool urgent) {
     return status;
 }
 
+struct rf_bonjour_registration {
+    rf_bonjour_callback callback;
+    void *context;
+};
+
+rf_status rf_bonjour_register(uint32_t interface_index, uint16_t port, const char *service_name, const char *txt_path, const char *txt_version, rf_bonjour_callback callback, void *context, rf_bonjour_registration **out_registration) {
+    if (!out_registration) {
+        return RF_ERR_INVALID_ARGUMENT;
+    }
+    *out_registration = NULL;
+    if (interface_index == 0 || port == 0 || !service_name || service_name[0] == '\0' || !txt_path || txt_path[0] == '\0' || !txt_version || txt_version[0] == '\0' || !callback) {
+        return RF_ERR_INVALID_ARGUMENT;
+    }
+    if (strlen(txt_path) + 5 > 255 || strlen(txt_version) + 2 > 255) {
+        return RF_ERR_INVALID_ARGUMENT;
+    }
+    rf_bonjour_registration *registration = calloc(1, sizeof(rf_bonjour_registration));
+    if (!registration) {
+        return RF_ERR_INTERNAL;
+    }
+    registration->callback = callback;
+    registration->context = context;
+    callback(0, service_name, context);
+    *out_registration = registration;
+    return RF_OK;
+}
+
+rf_status rf_bonjour_deregister(rf_bonjour_registration *registration) {
+    if (!registration) {
+        return RF_ERR_INVALID_ARGUMENT;
+    }
+    free(registration);
+    return RF_OK;
+}
+
 void rf_string_free(char *value) {
     free(value);
 }

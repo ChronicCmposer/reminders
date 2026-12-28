@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use libreminders::{ErrorCode, ErrorDetail};
 use reminders_service::{
-    CliMode, FakeBackend, InterfaceChecker, InterfaceSelection, PendingInterfaceChecker,
+    CliMode, FakeBackend, InterfaceChecker, InterfaceSelection, SystemInterfaceChecker,
     parse_mode, run_main, run_preflight,
 };
 
@@ -73,13 +73,17 @@ fn preflight_renders_failure_for_missing_config() {
 }
 
 #[test]
-fn pending_interface_checker_fails_until_phase_7() {
+fn system_interface_checker_reports_not_found_for_unused_subnet() {
     let dir = TempDir::new();
     let path = dir.path.join("config.json");
-    std::fs::write(&path, r#"{"list_name":"Day"}"#).unwrap();
+    std::fs::write(
+        &path,
+        r#"{"list_name":"Day","advertise_subnet":"192.0.2.0/24"}"#,
+    )
+    .unwrap();
     let fake = Arc::new(FakeBackend::new());
     fake.add_calendar("cal-1", "Day", "iCloud", 2);
-    let checker = PendingInterfaceChecker;
+    let checker = SystemInterfaceChecker;
     let report = run_preflight(fake.as_ref(), &path, &checker);
     assert_eq!(
         report.outcome.as_ref().unwrap_err().code,
@@ -88,7 +92,7 @@ fn pending_interface_checker_fails_until_phase_7() {
     let rendered = report.render();
     assert!(rendered.contains("ok config"));
     assert!(rendered.contains("FAIL interface"));
-    assert!(rendered.contains("not wired yet"));
+    assert!(rendered.contains("192.0.2.0/24"));
 }
 
 #[test]

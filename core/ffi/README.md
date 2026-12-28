@@ -45,6 +45,29 @@ header is `core/ffi/include/reminders_ffi.h`. The Mac implementation is
   `rf_list_incomplete_reminders` waits at most 30 seconds for the fetch and
   cancels the request on timeout. Both return `RF_ERR_TIMEOUT` when the bound
   expires.
+- `rf_bonjour_register` advertises the `_reminders-bridge._tcp` service on one
+  interface index with TXT entries `path=<txt_path>` and `v=<txt_version>`. It
+  rejects an interface index or port of zero, overlong TXT values (more than 255
+  bytes per entry), and null or empty arguments with `RF_ERR_INVALID_ARGUMENT`
+  and always clears `out_registration` before returning. The callback receives a
+  `status` of `0` on successful registration and a non-zero DNS-SD error code (or
+  `-1` for a local socket/thread failure) plus the registered instance name.
+  `rf_bonjour_deregister` stops the callback thread, cancels the registration,
+  releases the handle, and returns `RF_ERR_INVALID_ARGUMENT` on a null handle.
+- Interface enumeration lives in the Rust bridge (`core/bridge/src/interface.rs`)
+  over `getifaddrs`; the FFI exposes only the Bonjour registration boundary.
+
+## Bonjour implementation
+
+The Mac `core/ffi/bonjour.m` builds the TXT record in DNS-SD wire format, calls
+`DNSServiceRegister` with the interface index and network-order port, and polls
+`DNSServiceRefSockFD` on a dedicated thread with a 100 ms poll interval to drive
+`DNSServiceProcessResult`. DNSService symbols come from `libSystem`; no separate
+DNS-SD library is linked. Trade-off: a dedicated poll thread avoids libdispatch
+queue lifetime rules and makes deregistration race-free, at the cost of one
+thread per registration and up to 100 ms shutdown latency. The Linux stub records
+the registration, invokes the callback synchronously with status `0`, and
+validates the same arguments.
 
 ## Concurrency and errors
 

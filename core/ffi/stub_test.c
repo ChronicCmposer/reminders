@@ -140,12 +140,56 @@ static void test_arguments(void) {
     rf_calendars_free(NULL, 0);
 }
 
+typedef struct {
+    int calls;
+    int32_t status;
+    char name[64];
+} bonjour_capture;
+
+static void capture_bonjour(int32_t status, const char *name, void *context) {
+    bonjour_capture *capture = (bonjour_capture *)context;
+    capture->calls++;
+    capture->status = status;
+    const char *source = name ? name : "";
+    size_t length = strlen(source);
+    if (length >= sizeof(capture->name)) {
+        length = sizeof(capture->name) - 1;
+    }
+    memcpy(capture->name, source, length);
+    capture->name[length] = '\0';
+}
+
+static void test_bonjour(void) {
+    bonjour_capture capture = {0, -2, ""};
+    rf_bonjour_registration *registration = NULL;
+    EXPECT(rf_bonjour_register(28, 47222, "Reminders Bridge", "/mcp", "1", capture_bonjour, &capture, &registration) == RF_OK, "bonjour register succeeds");
+    EXPECT(registration != NULL, "bonjour register returns a handle");
+    EXPECT(capture.calls == 1, "bonjour callback is invoked once");
+    EXPECT(capture.status == 0, "bonjour callback reports success");
+    EXPECT(string_equals(capture.name, "Reminders Bridge"), "bonjour callback reports the service name");
+    EXPECT(rf_bonjour_deregister(registration) == RF_OK, "bonjour deregister succeeds");
+    EXPECT(rf_bonjour_deregister(NULL) == RF_ERR_INVALID_ARGUMENT, "bonjour deregister rejects null");
+    rf_bonjour_registration *rejected = (rf_bonjour_registration *)0x1;
+    EXPECT(rf_bonjour_register(0, 47222, "Reminders Bridge", "/mcp", "1", capture_bonjour, &capture, &rejected) == RF_ERR_INVALID_ARGUMENT, "bonjour register rejects interface index zero");
+    EXPECT(rejected == NULL, "rejected bonjour register clears the handle");
+    EXPECT(rf_bonjour_register(28, 0, "Reminders Bridge", "/mcp", "1", capture_bonjour, &capture, &rejected) == RF_ERR_INVALID_ARGUMENT, "bonjour register rejects port zero");
+    EXPECT(rf_bonjour_register(28, 47222, NULL, "/mcp", "1", capture_bonjour, &capture, &rejected) == RF_ERR_INVALID_ARGUMENT, "bonjour register rejects null service name");
+    EXPECT(rf_bonjour_register(28, 47222, "Reminders Bridge", "", "1", capture_bonjour, &capture, &rejected) == RF_ERR_INVALID_ARGUMENT, "bonjour register rejects empty txt path");
+    EXPECT(rf_bonjour_register(28, 47222, "Reminders Bridge", "/mcp", "1", NULL, &capture, &rejected) == RF_ERR_INVALID_ARGUMENT, "bonjour register rejects null callback");
+    EXPECT(rf_bonjour_register(28, 47222, "Reminders Bridge", "/mcp", "1", capture_bonjour, &capture, NULL) == RF_ERR_INVALID_ARGUMENT, "bonjour register rejects null output");
+    char long_version[260];
+    memset(long_version, '9', sizeof(long_version) - 1);
+    long_version[sizeof(long_version) - 1] = '\0';
+    EXPECT(rf_bonjour_register(28, 47222, "Reminders Bridge", "/mcp", long_version, capture_bonjour, &capture, &rejected) == RF_ERR_INVALID_ARGUMENT, "bonjour register rejects overlong txt value");
+}
+
 int main(void) {
     test_preflight();
     test_calendars();
     test_lifecycle();
     test_urgent();
     test_arguments();
+    test_bonjour();
     if (g_failures != 0) {
         fprintf(stderr, "stub_test: %d failure(s)\n", g_failures);
         return 1;

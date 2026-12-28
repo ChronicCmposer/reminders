@@ -57,6 +57,12 @@ rf_status rf_delete_reminder(const char *id);
 rf_status rf_get_urgent(const char *id, bool *out_urgent);
 rf_status rf_set_urgent(const char *id, bool urgent);
 
+typedef struct rf_bonjour_registration rf_bonjour_registration;
+typedef void (*rf_bonjour_callback)(int32_t status, const char *name, void *context);
+
+rf_status rf_bonjour_register(uint32_t interface_index, uint16_t port, const char *service_name, const char *txt_path, const char *txt_version, rf_bonjour_callback callback, void *context, rf_bonjour_registration **out_registration);
+rf_status rf_bonjour_deregister(rf_bonjour_registration *registration);
+
 void rf_string_free(char *value);
 void rf_reminders_free(rf_reminder *items, size_t count);
 void rf_calendars_free(rf_calendar *items, size_t count);

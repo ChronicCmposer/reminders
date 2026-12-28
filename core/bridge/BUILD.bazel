@@ -18,8 +18,10 @@ rust_library(
         "@hyper//:hyper",
         "@hyper_util//:hyper_util",
         "@jiff//:jiff",
+        "@libc//:libc",
         "@rmcp//:rmcp",
         "@serde_json//:serde_json",
+        "@socket2//:socket2",
         "@tokio//:tokio",
         "@tokio_rustls//:tokio_rustls",
         "@tokio_util//:tokio_util",
@@ -133,6 +135,26 @@ rust_test(
         ":reminders_service",
         "//core/ffi:stub",
         "//core/libreminders:libreminders",
+    ],
+)
+
+rust_test(
+    name = "interface_test",
+    srcs = ["tests/interface_test.rs"],
+    crate_name = "interface_test",
+    crate_root = "tests/interface_test.rs",
+    edition = "2024",
+    deps = [
+        ":reminders_service",
+        "//core/ffi:stub",
+        "//core/libreminders:libreminders",
+    ],
+)
+
+test_suite(
+    name = "interface_tests",
+    tests = [
+        ":interface_test",
     ],
 )
 

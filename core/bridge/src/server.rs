@@ -8,6 +8,7 @@ use hyper::body::Incoming;
 use hyper_util::rt::TokioIo;
 use rmcp::transport::streamable_http_server::StreamableHttpService;
 use rmcp::transport::streamable_http_server::session::local::LocalSessionManager;
+use socket2::{Domain, Protocol, Socket, Type};
 use tokio::net::{TcpListener, TcpStream};
 use tokio_rustls::TlsAcceptor;
 use tokio_util::sync::CancellationToken;
@@ -16,7 +17,12 @@ use tower_service::Service as TowerService;
 use crate::mcp::BridgeServer;
 
 pub async fn bind(address: Ipv4Addr, port: u16) -> std::io::Result<(TcpListener, SocketAddr)> {
-    let listener = TcpListener::bind(SocketAddr::from((address, port))).await?;
+    let socket = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP))?;
+    socket.set_reuse_address(true)?;
+    socket.bind(&SocketAddr::from((address, port)).into())?;
+    socket.listen(1024)?;
+    socket.set_nonblocking(true)?;
+    let listener = TcpListener::from_std(std::net::TcpListener::from(socket))?;
     let local = listener.local_addr()?;
     Ok((listener, local))
 }
@@ -42,12 +48,12 @@ pub async fn serve(
         let acceptor = acceptor.clone();
         let service = service.clone();
         tokio::spawn(async move {
-            accept_connection(stream, peer, acceptor, service).await;
+            serve_connection(stream, peer, acceptor, service).await;
         });
     }
 }
 
-async fn accept_connection(
+pub async fn serve_connection(
     stream: TcpStream,
     peer: SocketAddr,
     acceptor: TlsAcceptor,

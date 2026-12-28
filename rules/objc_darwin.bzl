@@ -93,6 +93,7 @@ def _objc_darwin_dylib_impl(ctx):
         args.add("-resource-dir", resource_dir)
         args.add("-fobjc-arc")
         args.add("-fmodules")
+        args.add("-DXNU_PLATFORM_MacOSX=1")
         args.add("-fmodules-cache-path=" + module_cache.path)
         args.add("-c", source.path)
         args.add("-o", obj.path)

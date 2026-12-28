@@ -40,8 +40,10 @@ adjust it without touching preflight logic.
 
 `PreflightReport` keeps every completed step and the failure step, and
 `render()` prints one line per step plus `preflight: ok` or `preflight: failed`.
-The CLI uses a placeholder interface checker that returns
-`interface_not_found` until Phase 7 supplies real detection.
+The CLI uses `SystemInterfaceChecker`, which enumerates IPv4 interfaces with
+`getifaddrs` and selects the single address inside `advertise_subnet`; zero
+matches fail with `interface_not_found` and several matches fail with
+`interface_ambiguous`.
 
 ## Operations
 
@@ -98,8 +100,37 @@ instructions are exactly `libreminders::SERVER_INSTRUCTIONS`; server info is
 tool error result with the `ErrorDetail` fields; batch tools return per-item
 results with their error codes.
 
-The CLI still uses `PendingInterfaceChecker` until Phase 7 supplies interface
-detection, so serve mode reports `interface_not_found` in the container.
+The CLI uses `SystemInterfaceChecker` and a real Bonjour registration, so serve
+mode advertises on the selected Parallels interface.
+
+## Interface binding and Bonjour
+
+`interface::list_interfaces` enumerates IPv4 addresses via `getifaddrs` plus
+`if_nametoindex`, sorted by name and address. `select_interface` parses the
+`advertise_subnet` CIDR and requires exactly one matching address, returning
+`interface_not_found` or `interface_ambiguous` otherwise.
+`SystemInterfaceChecker` combines the two for preflight and the serve loop.
+
+Serve mode follows the fixed startup sequence: preflight, bind the listener on
+the selected interface IPv4 address and configured port (0 selects an ephemeral
+port), construct the MCP service, then register `_reminders-bridge._tcp` with the
+instance `Reminders Bridge` and TXT `path=/mcp`, `v=1` on the selected interface
+index with the bound port. The listener binds IPv4 only; IPv6 addresses in the
+resolved DNS set are ignored. The bind sets `SO_REUSEADDR` so an interface
+address change can rebind the same port.
+
+`serve_forever` re-checks the interface every `INTERFACE_RECHECK_SECONDS` (5 s).
+If the selection changes, it drops the old listener and Bonjour registration,
+binds the new address on the same port, and registers again. If the interface
+disappears or is ambiguous, it drops the listener and registration and keeps
+polling; an enumeration error keeps the current listener and is logged once per
+distinct error. Dropping the endpoint on shutdown deregisters Bonjour and joins
+the DNS-SD callback thread. A failed startup bind or Bonjour registration exits
+non-zero after logging.
+
+`BonjourRegistration` wraps the FFI handle, passes a `Mutex`-backed callback state
+with the optional `LogSink`, and deregisters on `Drop`. The callback logs success
+or failure and stores the latest status; it never unwinds across the C boundary.
 
 ## Logging
 
@@ -130,3 +161,9 @@ preflight report, and exits 0 on success and 1 on failure; unknown arguments exi
   exercises the write/read/delete path before the server accepts requests.
 - The container build links the Linux FFI stub; the Mac FFI dylib link is wired
   when the release bundle is cross-built.
+- A listener bind uses a pinned `socket2` socket with `SO_REUSEADDR` instead of
+  `TcpListener::bind` so interface changes can rebind the same port without
+  waiting for old connections to leave `TIME_WAIT`.
+- Interface re-check errors that are not `interface_not_found` or
+  `interface_ambiguous` keep the current listener and registration, because a
+  transient enumeration failure is not evidence that the interface changed.

@@ -4,7 +4,7 @@ Format: `R<phase>-NN` entries for phases 0-11, with severity (`Critical`/`High`/
 
 The implementing phase owns implementation verification, review, defect classification, and defect logging for its scope. Append entries; never rewrite historical entries. Mirror entries to `/root/dev/reminders/.ralph/20261228T012801Z-reminders-bridge/defects.md`. Write `No defects found.` plus what was checked when a phase finds none.
 
-Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4
+Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6, Phase 7
 
 ## Phase 0 — Repository and build bootstrap — 2026-12-28
 
@@ -235,3 +235,38 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4
 - Evidence: `core/bridge/BUILD.bazel` links `reminders_bridge` to `//core/ffi:stub` in the container build; no macOS Rust target or dylib link selection is wired in Phase 6, and the README records that the link is wired with the release bundle.
 - Description: The Mac build still needs to link `//core/ffi:reminders_ffi_dylib` instead of the Linux stub.
 - Resolution or next step: wire the Mac FFI link when the release bundle cross-builds the Mac binary in Phase 10; the container verification build and all Linux tests use the stub.
+
+
+## Phase 7 — Bonjour advertisement and interface binding — 2026-12-28
+
+### R7-01
+- Severity: Medium
+- Category: Build / Darwin SDK platform definition and symbol aliasing
+- Status: fixed
+- Evidence: `bazel build //core/ffi:reminders_ffi_dylib --jobs=1` failed linking `bonjour.m` with `rust-lld: error: undefined symbol: _poll$UNIX2003` and `_pthread_join$UNIX2003`. PureDarwin's `usr/include/sys/cdefs.h` defines `__DARWIN_SUF_UNIX03` as `$UNIX2003` unless `XNU_PLATFORM_MacOSX` is defined, because the compiler invocation did not define that platform macro. After adding `-DXNU_PLATFORM_MacOSX=1` to `rules/objc_darwin.bzl`, the dylib builds and exports `_rf_bonjour_register` and `_rf_bonjour_deregister` with no `$UNIX2003` imports.
+- Description: Objective-C sources compiled against the PureDarwin SDK used legacy x86 symbol aliases for `poll` and `pthread_join` that do not exist on arm64, so any new Darwin C code using those libc functions failed to link.
+- Resolution or next step: the `objc_darwin_dylib` compile action now passes `-DXNU_PLATFORM_MacOSX=1`; `bazel build //core/ffi:reminders_ffi_dylib --jobs=1 --remote_download_outputs=all` passes and the Mach-O export trie and `--dylibs-used` output were verified.
+
+### R7-02
+- Severity: Low
+- Category: Test double / FFI contract parity
+- Status: fixed
+- Evidence: the first `bazel test //core/ffi:stub_test` run failed at `stub_test:183: bonjour register rejects overlong txt value`; the Mac implementation rejected TXT entries over 255 bytes while the Linux stub accepted them.
+- Description: The Linux stub did not enforce the same TXT length bounds as the Mac Bonjour registration, so tests could pass on Linux for inputs the Mac rejects.
+- Resolution or next step: `core/ffi/stub.c` now rejects TXT entries over 255 bytes, matching `rf_bonjour_build_txt`; `core/ffi/stub_test.c` asserts register, deregister, callback status/name, null/zero/length rejections, and cleared outputs; `bazel test //core/ffi:stub_test --jobs=1 --test_output=errors` passes.
+
+### R7-03
+- Severity: Info
+- Category: Verification / manual Mac checks
+- Status: deferred
+- Evidence: `interface_tests` and `stub_test` exercise selection, transition, and the Rust Bonjour wrapper on Linux with synthetic interfaces and the stub; no Mac was available to run `DNSServiceRegister` on a live `bridge100`, observe Local Network permission, wait for interface disappearance/reappearance, or confirm IPv6 records are ignored by the client.
+- Description: The real macOS advertisement, interface churn rebind, and Local Network permission behavior of Phase 7 are unverified until the Mac is reachable.
+- Resolution or next step: perform these manual checks in Phase 11 acceptance; the wiring follows the spike's `DNSServiceRegister` evidence and the plan's sequence.
+
+### R7-04
+- Severity: Info
+- Category: Networking / interface scoping
+- Status: deferred
+- Evidence: `server::bind` binds the selected interface IPv4 address and `SO_REUSEADDR` but does not set `IP_BOUND_IF`, and `rf_bonjour_register` scopes DNS-SD to the detected interface index; the spike suggested `IP_BOUND_IF` as an extra scope restriction while keeping mTLS as the real gate.
+- Description: Packets arriving on another interface addressed to the selected IPv4 address are still accepted by the listener; Bonjour advertisement itself is scoped to the interface index.
+- Resolution or next step: accepted for Phase 7 per the plan's decision to bind the interface IPv4 address and rely on mTLS; revisit `IP_BOUND_IF` in Phase 11 if interface scoping needs tightening.
