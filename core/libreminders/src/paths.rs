@@ -1,0 +1,12 @@
+pub const APP_SUPPORT_DIR: &str = "Library/Application Support/reminders-bridge";
+pub const CONFIG_FILE_NAME: &str = "config.json";
+pub const PKI_DIR_NAME: &str = "pki";
+pub const CA_CERT_FILE_NAME: &str = "ca.crt";
+pub const SERVER_CERT_FILE_NAME: &str = "server.crt";
+pub const SERVER_KEY_FILE_NAME: &str = "server.key";
+pub const CLIENT_CERT_FILE_NAME: &str = "client.crt";
+pub const CLIENT_KEY_FILE_NAME: &str = "client.key";
+pub const LINUX_INSTALL_DIR: &str = "/data/reminders-bridge";
+pub const ENV_CA: &str = "REMINDERS_BRIDGE_CA";
+pub const ENV_CERT: &str = "REMINDERS_BRIDGE_CERT";
+pub const ENV_KEY: &str = "REMINDERS_BRIDGE_KEY";

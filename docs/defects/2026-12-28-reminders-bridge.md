@@ -4,7 +4,7 @@ Format: `R<phase>-NN` entries for phases 0-11, with severity (`Critical`/`High`/
 
 The implementing phase owns implementation verification, review, defect classification, and defect logging for its scope. Append entries; never rewrite historical entries. Mirror entries to `/root/dev/reminders/.ralph/20261228T012801Z-reminders-bridge/defects.md`. Write `No defects found.` plus what was checked when a phase finds none.
 
-Completed phases: Phase 0, Phase 1, Phase 2
+Completed phases: Phase 0, Phase 1, Phase 2, Phase 3
 
 ## Phase 0 — Repository and build bootstrap — 2026-12-28
 
@@ -99,3 +99,45 @@ Completed phases: Phase 0, Phase 1, Phase 2
 - Evidence: `rf_parse_rfc3339` in `core/ffi/reminders.m` rejects malformed or offset-less due strings with `RF_ERR_INVALID_ARGUMENT`; `core/ffi/stub.c` only checks non-empty `due_rfc3339` and stores it.
 - Description: The Linux stub accepts malformed due strings that the Mac implementation rejects.
 - Resolution or next step: shared validation in Phase 3 (`libreminders`) rejects invalid due inputs before the FFI call; keep the stub permissive unless direct FFI parity tests need a C validator in Phase 4.
+
+## Phase 3 — libreminders: shared schema, validation, config — 2026-12-28
+
+### R3-01
+- Severity: Medium
+- Category: Build / third-party Rust pin wiring
+- Status: fixed
+- Evidence: the JSON dependency pins under `third_party/` were present from commit 8d4680f, but `MODULE.bazel` contained no `use_extension`/`use_repo` entries for them, so `@serde`, `@serde_json`, `@jiff`, and `@schemars` were unavailable to `//core/libreminders`.
+- Description: The pinned Rust crates were not wired into the bzlmod module graph, leaving Phase 3 unable to depend on them.
+- Resolution or next step: wired all 19 JSON-tree pins in `MODULE.bazel` (direct crates `serde`, `serde_json`, `jiff`, `schemars` plus their transitive closure) and refreshed `MODULE.bazel.lock`; `bazel test //core/libreminders:all --jobs=1` passes.
+
+### R3-02
+- Severity: Medium
+- Category: Third-party pins / compile-time include data
+- Status: fixed
+- Evidence: `bazel build @serde//:serde @serde_json//:serde_json @jiff//:jiff @schemars//:schemars --jobs=1` failed with `couldn't read external/+schemars_derive+schemars_derive/src/../deriving.md` and `attributes.md`; `schemars` and `jiff` also use `include_str!` on repository-root Markdown files.
+- Description: The generated BUILD files for `schemars_derive`, `schemars`, and `jiff` omitted `compile_data`, so their compile-time documentation includes were missing from the sandbox.
+- Resolution or next step: added the required Markdown files to `compile_data` in `schemars_derive` (`attributes.md`, `deriving.md`), `schemars` (`README.md`), and `jiff` (`CHANGELOG.md`, `COMPARE.md`, `DESIGN.md`, `PLATFORM.md`); the four crate targets build and all tests pass.
+
+### R3-03
+- Severity: Medium
+- Category: Validation / RFC 3339 offset bounds
+- Status: fixed
+- Evidence: an initial `validation_test` run showed `parse_due("2026-12-29T09:00:00+24:00")` returned `Ok` with instant `2026-12-28T09:00:00Z` because `jiff` accepts an offset hour of 24, while RFC 3339 and `core/ffi/reminders.m` `rf_parse_rfc3339` reject offsets with hour above 23.
+- Description: Shared due validation accepted an out-of-range numeric offset that the Mac FFI rejects, which would turn a malformed due into a later internal error.
+- Resolution or next step: the strict RFC 3339 shape check now enforces offset hour at most 23 and minute at most 59; `validation_test` asserts `+24:00` and `+01:60` are `invalid_due`, and `bazel test //core/libreminders:all --jobs=1` passes.
+
+### R3-04
+- Severity: Low
+- Category: Validation / RFC 3339 fractional seconds
+- Status: fixed
+- Evidence: `parse_due("2026-12-29T09:00:00.123456789123Z")` failed because `jiff` rejects more than nine fractional digits, while RFC 3339 permits any number of fractional digits and the Mac FFI parser truncates beyond nanoseconds.
+- Description: Shared due validation rejected a valid RFC 3339 fractional-second value that the Objective-C FFI accepts.
+- Resolution or next step: fractional seconds longer than nine digits are truncated to nanoseconds before the `jiff` parse while the original due text is preserved for the FFI call; `validation_test` asserts equivalence with the nanosecond-truncated value and passes.
+
+### R3-05
+- Severity: Info
+- Category: Repository hygiene / unused third-party pins
+- Status: deferred
+- Evidence: `third_party/` still contains the `toml`, `toml_datetime`, `toml_parser`, `toml_writer`, `serde_spanned`, and `winnow` pins added in commit 8d4680f; none are wired in `MODULE.bazel` after the config format changed to JSON.
+- Description: Obsolete TOML parser pins remain in the repository without being referenced.
+- Resolution or next step: left untouched to preserve pre-existing work outside the Phase 3 scope; remove them when the pin inventory is cleaned up. No runtime or build impact.

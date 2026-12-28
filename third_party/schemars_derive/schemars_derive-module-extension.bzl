@@ -64,6 +64,10 @@ package(default_visibility = ["//visibility:public"])
 
 rust_proc_macro(
     name = "schemars_derive",
+    compile_data = [
+        "attributes.md",
+        "deriving.md",
+    ],
     srcs = glob(["src/**/*.rs"]),
     crate_name = "schemars_derive",
     crate_root = "src/lib.rs",

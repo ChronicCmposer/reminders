@@ -65,6 +65,12 @@ package(default_visibility = ["//visibility:public"])
 rust_library(
     name = "jiff",
     srcs = glob(["src/**/*.rs"]),
+    compile_data = [
+        "CHANGELOG.md",
+        "COMPARE.md",
+        "DESIGN.md",
+        "PLATFORM.md",
+    ],
     crate_features = [
         "alloc",
         "std",

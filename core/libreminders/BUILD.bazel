@@ -5,10 +5,16 @@ package(default_visibility = ["//visibility:public"])
 
 rust_library(
     name = "libreminders",
-    srcs = ["src/lib.rs"],
+    srcs = glob(["src/**/*.rs"]),
     crate_name = "libreminders",
     crate_root = "src/lib.rs",
     edition = "2024",
+    deps = [
+        "@jiff//:jiff",
+        "@schemars//:schemars",
+        "@serde//:serde",
+        "@serde_json//:serde_json",
+    ],
 )
 
 rust_test(
@@ -18,4 +24,41 @@ rust_test(
     crate_root = "tests/smoke_test.rs",
     edition = "2024",
     deps = [":libreminders"],
+)
+
+rust_test(
+    name = "schema_test",
+    srcs = ["tests/schema_test.rs"],
+    crate_name = "schema_test",
+    crate_root = "tests/schema_test.rs",
+    edition = "2024",
+    deps = [
+        ":libreminders",
+        "@schemars//:schemars",
+        "@serde_json//:serde_json",
+    ],
+)
+
+rust_test(
+    name = "validation_test",
+    srcs = ["tests/validation_test.rs"],
+    crate_name = "validation_test",
+    crate_root = "tests/validation_test.rs",
+    edition = "2024",
+    deps = [
+        ":libreminders",
+        "@jiff//:jiff",
+    ],
+)
+
+rust_test(
+    name = "config_test",
+    srcs = ["tests/config_test.rs"],
+    crate_name = "config_test",
+    crate_root = "tests/config_test.rs",
+    edition = "2024",
+    deps = [
+        ":libreminders",
+        "@serde_json//:serde_json",
+    ],
 )

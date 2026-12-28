@@ -41,3 +41,79 @@ use_repo(ubuntu_base, "ubuntu_base")
 puredarwin = use_extension("//third_party/puredarwin:puredarwin-module-extension.bzl", "puredarwin")
 puredarwin.archive(name = "puredarwin")
 use_repo(puredarwin, "puredarwin")
+
+dyn_clone = use_extension("//third_party/dyn_clone:dyn_clone-module-extension.bzl", "dyn_clone")
+dyn_clone.archive(name = "dyn_clone")
+use_repo(dyn_clone, "dyn_clone")
+
+itoa = use_extension("//third_party/itoa:itoa-module-extension.bzl", "itoa")
+itoa.archive(name = "itoa")
+use_repo(itoa, "itoa")
+
+jiff = use_extension("//third_party/jiff:jiff-module-extension.bzl", "jiff")
+jiff.archive(name = "jiff")
+use_repo(jiff, "jiff")
+
+jiff_core = use_extension("//third_party/jiff_core:jiff_core-module-extension.bzl", "jiff_core")
+jiff_core.archive(name = "jiff_core")
+use_repo(jiff_core, "jiff_core")
+
+memchr = use_extension("//third_party/memchr:memchr-module-extension.bzl", "memchr")
+memchr.archive(name = "memchr")
+use_repo(memchr, "memchr")
+
+proc_macro2 = use_extension("//third_party/proc_macro2:proc_macro2-module-extension.bzl", "proc_macro2")
+proc_macro2.archive(name = "proc_macro2")
+use_repo(proc_macro2, "proc_macro2")
+
+quote = use_extension("//third_party/quote:quote-module-extension.bzl", "quote")
+quote.archive(name = "quote")
+use_repo(quote, "quote")
+
+ref_cast = use_extension("//third_party/ref_cast:ref_cast-module-extension.bzl", "ref_cast")
+ref_cast.archive(name = "ref_cast")
+use_repo(ref_cast, "ref_cast")
+
+ref_cast_impl = use_extension("//third_party/ref_cast_impl:ref_cast_impl-module-extension.bzl", "ref_cast_impl")
+ref_cast_impl.archive(name = "ref_cast_impl")
+use_repo(ref_cast_impl, "ref_cast_impl")
+
+schemars = use_extension("//third_party/schemars:schemars-module-extension.bzl", "schemars")
+schemars.archive(name = "schemars")
+use_repo(schemars, "schemars")
+
+schemars_derive = use_extension("//third_party/schemars_derive:schemars_derive-module-extension.bzl", "schemars_derive")
+schemars_derive.archive(name = "schemars_derive")
+use_repo(schemars_derive, "schemars_derive")
+
+serde = use_extension("//third_party/serde:serde-module-extension.bzl", "serde")
+serde.archive(name = "serde")
+use_repo(serde, "serde")
+
+serde_core = use_extension("//third_party/serde_core:serde_core-module-extension.bzl", "serde_core")
+serde_core.archive(name = "serde_core")
+use_repo(serde_core, "serde_core")
+
+serde_derive = use_extension("//third_party/serde_derive:serde_derive-module-extension.bzl", "serde_derive")
+serde_derive.archive(name = "serde_derive")
+use_repo(serde_derive, "serde_derive")
+
+serde_derive_internals = use_extension("//third_party/serde_derive_internals:serde_derive_internals-module-extension.bzl", "serde_derive_internals")
+serde_derive_internals.archive(name = "serde_derive_internals")
+use_repo(serde_derive_internals, "serde_derive_internals")
+
+serde_json = use_extension("//third_party/serde_json:serde_json-module-extension.bzl", "serde_json")
+serde_json.archive(name = "serde_json")
+use_repo(serde_json, "serde_json")
+
+syn = use_extension("//third_party/syn:syn-module-extension.bzl", "syn")
+syn.archive(name = "syn")
+use_repo(syn, "syn")
+
+unicode_ident = use_extension("//third_party/unicode_ident:unicode_ident-module-extension.bzl", "unicode_ident")
+unicode_ident.archive(name = "unicode_ident")
+use_repo(unicode_ident, "unicode_ident")
+
+zmij = use_extension("//third_party/zmij:zmij-module-extension.bzl", "zmij")
+zmij.archive(name = "zmij")
+use_repo(zmij, "zmij")

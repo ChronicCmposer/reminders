@@ -70,6 +70,7 @@ rust_library(
         "schemars_derive",
         "std",
     ],
+    compile_data = ["README.md"],
     crate_name = "schemars",
     crate_root = "src/lib.rs",
     edition = "2021",

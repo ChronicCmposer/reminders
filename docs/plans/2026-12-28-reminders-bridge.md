@@ -178,13 +178,21 @@ Goal: the single C ABI both the Rust bridge (Mac) and the Linux tests use.
 Goal: tool input/output types, error codes, due validation and `config.json` parsing
 in one crate used by both binaries.
 
-- [ ] R3.1 Error code enum incl. `invalid_due`, `due_too_soon`, `list_not_found`, `not_icloud`, `not_active`, `urgent_unconfirmed`, `rollback_failed`, `not_found`, `config_unknown_key`, `config_invalid`, `interface_not_found`, `interface_ambiguous`, `bridge_unreachable`, `bridge_timeout`, `mac_unavailable`, `internal_error`, `unauthorized`.
-- [ ] R3.2 serde types for the four tools' arguments and per-item results; `ref` semantics; JSON schemas derived with `schemars`.
-- [ ] R3.3 RFC 3339 parsing with mandatory explicit offset; lead-time check against a supplied "now"; `create_reminders`/`update_reminders` item validation.
-- [ ] R3.4 `config.json` struct with defaults, unknown-key rejection, validation; PKI path constants.
-- [ ] R3.5 Pin `serde`, `serde_json`, `jiff` (or equivalent), `schemars` in `third_party/`. Config is JSON, so no JSON parser is pinned.
-- [ ] R3.6 Verify: `bazel test //core/libreminders:all --jobs=1`.
-- [ ] R3.7 Review and log defects (`R3-NN` or `No defects found.` with what was checked); commit locally.
+- [x] R3.1 Error code enum incl. `invalid_due`, `due_too_soon`, `list_not_found`, `not_icloud`, `not_active`, `urgent_unconfirmed`, `rollback_failed`, `not_found`, `config_unknown_key`, `config_invalid`, `interface_not_found`, `interface_ambiguous`, `bridge_unreachable`, `bridge_timeout`, `mac_unavailable`, `internal_error`, `unauthorized`.
+- [x] R3.2 serde types for the four tools' arguments and per-item results; `ref` semantics; JSON schemas derived with `schemars`.
+- [x] R3.3 RFC 3339 parsing with mandatory explicit offset; lead-time check against a supplied "now"; `create_reminders`/`update_reminders` item validation.
+- [x] R3.4 `config.json` struct with defaults, unknown-key rejection, validation; PKI path constants.
+- [x] R3.5 Pin `serde`, `serde_json`, `jiff` (or equivalent), `schemars` in `third_party/`. Config is JSON, so no JSON parser is pinned.
+- [x] R3.6 Verify: `bazel test //core/libreminders:all --jobs=1`.
+- [x] R3.7 Review and log defects (`R3-NN` or `No defects found.` with what was checked); commit locally.
+
+#### Phase 3 verification evidence (2026-12-28)
+
+- Added `core/libreminders` modules `error` (the 17 required error codes plus `invalid_argument` for empty fields and no-op patches), `schema` (serde + schemars types for the four tools, per-item results with strict `ok` booleans, `ref` echo semantics, list result with `canary`, tool-name constants and the minimal server instructions), `validation` (strict RFC 3339 shape with mandatory explicit offset, `jiff` instant/calendar checks, supplied-`now` lead-time check, create/update item validation), `config` (`config.json` struct with defaults, unknown-key rejection via `config_unknown_key`, validation via `config_invalid`), and `paths` (Application Support, PKI file names, Linux install directory, and client env constants).
+- Wired the 19 source-only Rust crate pins in `MODULE.bazel` (`serde`, `serde_json`, `jiff`, `schemars` and their transitive closure), added the required `compile_data` Markdown files to the `schemars`, `schemars_derive`, and `jiff` generated build files, and refreshed `MODULE.bazel.lock`.
+- `bazel test //core/libreminders:all --jobs=1 --test_output=errors` passed: `smoke_test`, `schema_test`, `validation_test`, and `config_test` all pass. `bazel test //... --jobs=1 --test_output=errors` passed: 7 of 7 tests pass.
+- Review checked contract shapes and strict deserialization, error and secret handling (no secrets in code or messages), bounded validation and deterministic parsing (`now` is injected; no clock dependence in tests), comment-free Starlark/Rust sources, ownership/modes (`999:992`, directories `0770`, files `0660`), no host tools in Bazel actions, and `git diff --check`; defects `R3-01` to `R3-04` fixed and `R3-05` Info deferred; no open Critical or High defect. Phase 3 gate: passed.
+
 
 ### Phase 4: Mac service logic: preflight, operations, rollback, ref memo, canary
 
