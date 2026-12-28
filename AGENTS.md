@@ -9,7 +9,7 @@ The Phase 0 verification commands are:
 
 ```sh
 bazel test //... --jobs=1
-bazel build //src/core:...
+bazel build //core/libreminders:all
 ```
 
 Use `--jobs=1` for commands that compile or link heavy Rust targets so serialized
@@ -31,12 +31,12 @@ are manual and listed in the plan's Phase 11.
 
 ## Repository layout
 
-- `src/core`: shared Rust library `reminders-core` (tool schema, validation, config).
-- `src/ffi`: C ABI, Objective-C EventKit/ReminderKit implementation, Linux stub.
-- `src/mac`: `reminders-bridge` Rust binary.
-- `src/linux`: `reminders-mcp` Rust stdio bridge.
-- `src/deploy`: `deploy` Rust binary.
-- `src/plugin`: OpenCode plugin.
+- `core/libreminders`: shared Rust library `libreminders` (tool schema, validation, config, error codes, PKI/TLS helpers).
+- `core/ffi`: C ABI, Objective-C EventKit/ReminderKit implementation, Linux stub.
+- `core/bridge`: `reminders-bridge` Rust binary (Mac side).
+- `core/mcp`: `reminders-mcp` Rust stdio bridge (container side).
+- `core/index.ts`: OpenCode plugin (single file; registers the `reminders` MCP server).
+- `deploy/`: `deploy` Rust binary.
 - `third_party/`: per-crate pins and overlays.
 - `rules/`: shared Bazel rules.
 - `tools/`: repository build tooling.
