@@ -1,0 +1,7 @@
+The `schemars` crate 1.2.3 is licensed under MIT.
+
+Upstream: https://static.crates.io/crates/schemars/schemars-1.2.3.crate
+SHA-256: ab508826f74a77ca9d5aba6ff19b522583ee3eaf28a19384ff3d0e5835fadf6e
+
+The source is fetched and verified at build time and is not committed to this
+repository.

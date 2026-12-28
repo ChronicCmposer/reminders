@@ -1,0 +1,13 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "NOTICE",
+    "README.md",
+    "pin.json",
+    "toml_writer-module-extension.bzl",
+])
+
+alias(
+    name = "toml_writer",
+    actual = "@toml_writer//:toml_writer",
+)

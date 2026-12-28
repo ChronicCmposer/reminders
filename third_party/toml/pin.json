@@ -1,0 +1,11 @@
+{
+  "name": "toml",
+  "version": "1.2.3+spec-1.1.0",
+  "upstream": "https://static.crates.io/crates/toml/toml-1.2.3+spec-1.1.0.crate",
+  "sha256": "26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "toml-1.2.3+spec-1.1.0.crate",
+  "source_only": true,
+  "strip_prefix": "toml-1.2.3+spec-1.1.0",
+  "license": "MIT OR Apache-2.0"
+}

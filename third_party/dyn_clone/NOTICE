@@ -1,0 +1,7 @@
+The `dyn-clone` crate 1.0.20 is licensed under MIT OR Apache-2.0.
+
+Upstream: https://static.crates.io/crates/dyn-clone/dyn-clone-1.0.20.crate
+SHA-256: d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555
+
+The source is fetched and verified at build time and is not committed to this
+repository.

@@ -1,0 +1,7 @@
+The `toml` crate 1.2.3+spec-1.1.0 is licensed under MIT OR Apache-2.0.
+
+Upstream: https://static.crates.io/crates/toml/toml-1.2.3+spec-1.1.0.crate
+SHA-256: 26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073
+
+The source is fetched and verified at build time and is not committed to this
+repository.

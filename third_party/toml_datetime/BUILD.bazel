@@ -1,0 +1,13 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "NOTICE",
+    "README.md",
+    "pin.json",
+    "toml_datetime-module-extension.bzl",
+])
+
+alias(
+    name = "toml_datetime",
+    actual = "@toml_datetime//:toml_datetime",
+)

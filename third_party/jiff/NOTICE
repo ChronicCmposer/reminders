@@ -1,0 +1,7 @@
+The `jiff` crate 1.1.1 is licensed under Unlicense OR MIT.
+
+Upstream: https://static.crates.io/crates/jiff/jiff-1.1.1.crate
+SHA-256: 9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec
+
+The source is fetched and verified at build time and is not committed to this
+repository.

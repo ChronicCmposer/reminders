@@ -1,0 +1,11 @@
+{
+  "name": "serde_spanned",
+  "version": "1.1.3",
+  "upstream": "https://static.crates.io/crates/serde_spanned/serde_spanned-1.1.3.crate",
+  "sha256": "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "serde_spanned-1.1.3.crate",
+  "source_only": true,
+  "strip_prefix": "serde_spanned-1.1.3",
+  "license": "MIT OR Apache-2.0"
+}

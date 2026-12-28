@@ -1,0 +1,11 @@
+{
+  "name": "quote",
+  "version": "1.0.47",
+  "upstream": "https://static.crates.io/crates/quote/quote-1.0.47.crate",
+  "sha256": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "quote-1.0.47.crate",
+  "source_only": true,
+  "strip_prefix": "quote-1.0.47",
+  "license": "MIT OR Apache-2.0"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "toml_datetime",
+  "version": "1.1.3+spec-1.1.0",
+  "upstream": "https://static.crates.io/crates/toml_datetime/toml_datetime-1.1.3+spec-1.1.0.crate",
+  "sha256": "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "toml_datetime-1.1.3+spec-1.1.0.crate",
+  "source_only": true,
+  "strip_prefix": "toml_datetime-1.1.3+spec-1.1.0",
+  "license": "MIT OR Apache-2.0"
+}

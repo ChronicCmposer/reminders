@@ -98,7 +98,7 @@ Git and repository rules:
 | Failure handling: create rollback deletes the just-created reminder (`rollback_failed` with the id if that fails); update rollback restores the previous title/due/notes; no partial success is reported | Keep the list holding only reminders that actually got Urgent | Q12, Q13 |
 | `ref` memo lives in memory only (`HashMap`); no file, no `ref_stale`; no server-to-client events in v1 | A file only helps a retry across a restart inside a narrow window; v1 stays simpler | Q22, Q23 |
 | Verification layers: startup preflight (config, interface, list resolve + iCloud check, EventKit authorization, ReminderKit selectors load + read) exits non-zero and serves nothing on failure; per-write read-back; daily canary (a far-future reminder ~now + 10 years, set Urgent, read back, delete) whose result is the top-level `canary: {ok, checked_at, error?}` field of `list_reminders` | Three independent checks of the private-API path; the canary is visible on the first call the model makes | Q16, Q35 |
-| `config.toml` at `~/Library/Application Support/reminders-bridge/config.toml` (0600): `list_name` (required), `list_id` (cached, bridge-written), `min_lead_seconds = 120`, `advertise_subnet = "10.211.55.0/24"`, `port = 0` (ephemeral, advertised in SRV), `log_level = "info"`; unknown keys rejected (`config_unknown_key`); configured list must be an iCloud list or preflight fails (`list_not_found` / `not_icloud`) | Only values the human must supply; explicit defaults; fail on typos | Q10, Q38 |
+| `config.json` at `~/Library/Application Support/reminders-bridge/config.json` (0600): `list_name` (required), `list_id` (cached, bridge-written), `min_lead_seconds` = 120, `advertise_subnet` = "10.211.55.0/24", `port` = 0 (ephemeral, advertised in SRV), `log_level` = "info"; unknown keys rejected (`config_unknown_key`); configured list must be an iCloud list or preflight fails (`list_not_found` / `not_icloud`) | Only values the human must supply; explicit defaults; fail on typos | Q10, Q38 |
 | Whole configured list is fair game for list/update/delete; list creation is a deliberate setup step, never lazy | Model manages the day list; no hidden side effects | Q9 |
 | Mac packaging: `RemindersBridge.app` bundle (`CFBundleIdentifier` `cc.cmposer.reminders-bridge`, `NSRemindersFullAccessUsageDescription`, `NSLocalNetworkUsageDescription`) signed with a deploy-generated self-signed code-signing identity (one long-lived cert); LaunchAgent points at the bundle executable; `deploy` prints the keychain import/trust/`set-key-partition-list`/`codesign` commands for the human | TCC keys on the responsible process + code identity; a stable cert keeps grants across rebuilds; `codesign` touches the login keychain | Q36; spike 2026-12-27 |
 | Listener binds the detected interface's IPv4 address; the container's mDNS client picks the IPv4 address from the resolved set (ignores AAAA); mTLS remains the real gate | Spike saw AAAA records beside the A record | spike 2026-12-27 |
@@ -175,14 +175,14 @@ Goal: the single C ABI both the Rust bridge (Mac) and the Linux tests use.
 
 ### Phase 3: libreminders: shared schema, validation, config
 
-Goal: tool input/output types, error codes, due validation and `config.toml` parsing
+Goal: tool input/output types, error codes, due validation and `config.json` parsing
 in one crate used by both binaries.
 
 - [ ] R3.1 Error code enum incl. `invalid_due`, `due_too_soon`, `list_not_found`, `not_icloud`, `not_active`, `urgent_unconfirmed`, `rollback_failed`, `not_found`, `config_unknown_key`, `config_invalid`, `interface_not_found`, `interface_ambiguous`, `bridge_unreachable`, `bridge_timeout`, `mac_unavailable`, `internal_error`, `unauthorized`.
 - [ ] R3.2 serde types for the four tools' arguments and per-item results; `ref` semantics; JSON schemas derived with `schemars`.
 - [ ] R3.3 RFC 3339 parsing with mandatory explicit offset; lead-time check against a supplied "now"; `create_reminders`/`update_reminders` item validation.
-- [ ] R3.4 `config.toml` struct with defaults, unknown-key rejection, validation; PKI path constants.
-- [ ] R3.5 Pin `serde`, `serde_json`, `toml`, `jiff` (or equivalent), `schemars` in `third_party/`.
+- [ ] R3.4 `config.json` struct with defaults, unknown-key rejection, validation; PKI path constants.
+- [ ] R3.5 Pin `serde`, `serde_json`, `jiff` (or equivalent), `schemars` in `third_party/`. Config is JSON, so no JSON parser is pinned.
 - [ ] R3.6 Verify: `bazel test //core/libreminders:all --jobs=1`.
 - [ ] R3.7 Review and log defects (`R3-NN` or `No defects found.` with what was checked); commit locally.
 
@@ -254,7 +254,7 @@ Goal: one Rust binary, no arguments; the OS decides; idempotent; never runs
 `launchctl`, `codesign`, or keychain commands.
 
 - [ ] R9.1 Input: the extracted release bundle directory next to the binary or in `~/Downloads/reminders-bridge/` (`BUILD-INFO`, `mac/…`, `linux/…`).
-- [ ] R9.2 macOS side: stage `~/Library/Application Support/reminders-bridge/{RemindersBridge.app,config.toml,pki/}` (app bundle from `mac/`, Info.plist included); generate PKI if missing (never overwrite); write `client/{ca.crt,client.crt,client.key}` into the bundle's `client/` directory; write `~/Library/LaunchAgents/cc.cmposer.reminders-bridge.plist`; run `RemindersBridge.app/Contents/MacOS/reminders-bridge --check`; print the keychain import/trust/`set-key-partition-list`/`codesign` commands and the `launchctl bootstrap gui/$UID …` / `kickstart -k` commands.
+- [ ] R9.2 macOS side: stage `~/Library/Application Support/reminders-bridge/{RemindersBridge.app,config.json,pki/}` (app bundle from `mac/`, Info.plist included); generate PKI if missing (never overwrite); write `client/{ca.crt,client.crt,client.key}` into the bundle's `client/` directory; write `~/Library/LaunchAgents/cc.cmposer.reminders-bridge.plist`; run `RemindersBridge.app/Contents/MacOS/reminders-bridge --check`; print the keychain import/trust/`set-key-partition-list`/`codesign` commands and the `launchctl bootstrap gui/$UID …` / `kickstart -k` commands.
 - [ ] R9.3 Linux side: install `/data/reminders-bridge/bin/reminders-mcp` (0755), `ca.crt`, `client.crt`, `client.key` (0600; refuse overwrite of an existing key without `--force`), copy `linux/plugin/reminders-bridge/index.ts` into `/config/opencode/plugins/reminders-bridge/`, verify modes, print the reload hint.
 - [ ] R9.4 Tests: pure staging logic against temp dirs; idempotent re-run; PKI never overwritten; mode checks.
 - [ ] R9.5 Verify: `bazel test //deploy:all --jobs=1`; `bazel build //deploy:deploy`.
@@ -265,7 +265,7 @@ Goal: one Rust binary, no arguments; the OS decides; idempotent; never runs
 Goal: the thin plugin and the Bazel-produced bundle that `deploy` consumes.
 
 - [ ] R10.1 `core/index.ts`: `ctx.mcp.transform(...)` registering `reminders` as `{type: "local", command: ["/data/reminders-bridge/bin/reminders-mcp"], environment: {REMINDERS_BRIDGE_CA, REMINDERS_BRIDGE_CERT, REMINDERS_BRIDGE_KEY}, pool: true}` (confirm the exact V2 plugin API and option names against the installed OpenCode docs/source before writing).
-- [ ] R10.2 Bazel package rule building the release bundle with the Phase 9 layout: `deploy` (linux-arm64 and darwin-arm64 builds), `BUILD-INFO` (commit, build time, sha256 of members), `mac/RemindersBridge.app/…`, `mac/config.toml`, `mac/cc.cmposer.reminders-bridge.plist`, `linux/bin/reminders-mcp`, `linux/plugin/reminders-bridge/index.ts`; a target to stage it into the shared `/root/Downloads/reminders-bridge/` directory.
+- [ ] R10.2 Bazel package rule building the release bundle with the Phase 9 layout: `deploy` (linux-arm64 and darwin-arm64 builds), `BUILD-INFO` (commit, build time, sha256 of members), `mac/RemindersBridge.app/…`, `mac/config.json`, `mac/cc.cmposer.reminders-bridge.plist`, `linux/bin/reminders-mcp`, `linux/plugin/reminders-bridge/index.ts`; a target to stage it into the shared `/root/Downloads/reminders-bridge/` directory.
 - [ ] R10.3 Plugin file contains no logic beyond registration.
 - [ ] R10.4 Verify: `bazel build //:release_bundle`; inspect the tree; `deploy`'s own check on the staged bundle.
 - [ ] R10.5 Review and log defects (`R10-NN` or `No defects found.` with what was checked); commit locally.

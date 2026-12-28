@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "memchr-module-extension.bzl",
+])
+
+alias(
+    name = "memchr",
+    actual = "@memchr//:memchr",
+)

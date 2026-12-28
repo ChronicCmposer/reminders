@@ -1,0 +1,7 @@
+The `ref-cast-impl` crate 1.0.27 is licensed under MIT OR Apache-2.0.
+
+Upstream: https://static.crates.io/crates/ref-cast-impl/ref-cast-impl-1.0.27.crate
+SHA-256: 92ecd8964f8453721699a1ed72037b0db49ce2f5a5138486ee89bed6f67cdf3a
+
+The source is fetched and verified at build time and is not committed to this
+repository.

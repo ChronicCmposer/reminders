@@ -1,0 +1,7 @@
+The `schemars_derive` crate 1.2.3 is licensed under MIT.
+
+Upstream: https://static.crates.io/crates/schemars_derive/schemars_derive-1.2.3.crate
+SHA-256: e1c3a92094fa7d61aa124645844facb6b554dfc797136d0f5fd1f890e2bffc69
+
+The source is fetched and verified at build time and is not committed to this
+repository.

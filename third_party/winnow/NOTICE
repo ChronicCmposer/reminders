@@ -1,0 +1,7 @@
+The `winnow` crate 1.0.5 is licensed under MIT.
+
+Upstream: https://static.crates.io/crates/winnow/winnow-1.0.5.crate
+SHA-256: 8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef
+
+The source is fetched and verified at build time and is not committed to this
+repository.

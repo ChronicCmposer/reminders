@@ -1,0 +1,7 @@
+The `serde_derive_internals` crate 0.30.0 is licensed under MIT OR Apache-2.0.
+
+Upstream: https://static.crates.io/crates/serde_derive_internals/serde_derive_internals-0.30.0.crate
+SHA-256: f852137cce035d6a4df67ccce505ff6b3e9fd3a10e3e52b24dc71e650bb1a9bd
+
+The source is fetched and verified at build time and is not committed to this
+repository.

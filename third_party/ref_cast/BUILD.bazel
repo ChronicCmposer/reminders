@@ -1,0 +1,15 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "NOTICE",
+    "README.md",
+    "overlays/private.rs",
+    "patches/ref_cast_private_include.patch",
+    "pin.json",
+    "ref_cast-module-extension.bzl",
+])
+
+alias(
+    name = "ref_cast",
+    actual = "@ref_cast//:ref_cast",
+)
