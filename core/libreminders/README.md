@@ -36,8 +36,50 @@ parsing, and PKI path constants.
   Unknown keys return `config_unknown_key`; malformed values or missing
   `list_name` return `config_invalid`.
 - PKI and path constants are in `libreminders::paths` (`pki`, `ca.crt`,
-  `server.crt`, `server.key`, `client.crt`, `client.key`, the Application
-  Support directory, the Linux install directory, and the client env names).
+  `ca.key`, `server.crt`, `server.key`, `client.crt`, `client.key`, the
+  Application Support directory, the Linux install directory, and the client
+  env names).
+
+## PKI
+
+`libreminders::pki` generates and validates the private CA and the server and
+client certificates with `rcgen` and `ring`.
+
+- `generate_pki(dir, local_hostname)` writes `ca.key`, `ca.crt`, `server.key`,
+  `server.crt`, `client.key`, and `client.crt` into `dir`. It never overwrites
+  an existing file: if any target path exists, generation fails with
+  `PkiError::AlreadyExists` and writes nothing. Files are created with mode
+  `0600` and the PKI directory with mode `0700`.
+- The CA has CN `Reminders Bridge CA`, CA basic constraints with path length 0,
+  key usages `keyCertSign`, `cRLSign`, and `digitalSignature`, and is valid for
+  `CERT_VALIDITY_DAYS` (3653, about ten years) from generation with a one-day
+  backdating allowance for clock skew.
+- The server certificate has CN and SAN `DNS:<LocalHostName>.local`, a second
+  SAN `DNS:*.local`, and extended key usage `serverAuth`.
+- The client certificate has CN `opencode-connor-debian` and extended key usage
+  `clientAuth`.
+- `validate_pki(paths, server_name)` checks that all six files exist, are
+  regular files with mode `0600`, and complete an in-memory mTLS handshake using
+  the CA, server certificate, client certificate, and `server_name` (the SRV
+  target hostname). A missing file, bad mode, mismatched key, certificate not
+  signed by the CA, or a server name outside the SANs fails validation.
+
+## TLS transport
+
+`libreminders::tls` builds the rustls configurations with the `ring` provider.
+
+- `server_config(paths)` requires a client certificate signed by the CA in
+  `ca.crt`; `server_cert` and `server_key` must match. `client_config(paths)`
+  loads the CA root store and the client certificate and key identity.
+- `tls_acceptor(paths)` and `tls_connector(paths)` wrap those configurations for
+  `tokio_rustls`.
+- `server_name_from_srv_target(srv_target)` converts the Bonjour SRV target into
+  the rustls `ServerName` used as SNI and for certificate verification,
+  stripping a trailing dot. The server certificate carries both
+  `DNS:<LocalHostName>.local` and `DNS:*.local`; rustls-webpki requires at least
+  two labels after a wildcard label, so verification matches the exact
+  `<LocalHostName>.local` value and does not accept an arbitrary other
+  `<name>.local` (see defect `R5-01`).
 
 ## Trade-off
 
@@ -47,3 +89,8 @@ Objective-C FFI parser instead of accepting jiff's wider Temporal grammar
 grammar would let a due pass validation and fail later at the FFI boundary,
 which would turn a per-item `invalid_due` into an internal error; the extra
 check keeps both sides aligned.
+
+The TLS stack uses rustls's deprecated `ring` default provider because the
+`aws-lc-rs` provider needs a native CMake build that this Bazel-only repository
+does not carry; post-quantum key exchange is not required for the local mTLS
+link.

@@ -1,0 +1,11 @@
+{
+  "name": "rcgen",
+  "version": "0.14.12",
+  "upstream": "https://static.crates.io/crates/rcgen/rcgen-0.14.12.crate",
+  "sha256": "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "rcgen-0.14.12.crate",
+  "source_only": true,
+  "strip_prefix": "rcgen-0.14.12",
+  "license": "MIT OR Apache-2.0"
+}

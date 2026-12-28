@@ -1,0 +1,11 @@
+{
+  "name": "subtle",
+  "version": "2.6.1",
+  "upstream": "https://static.crates.io/crates/subtle/subtle-2.6.1.crate",
+  "sha256": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "subtle-2.6.1.crate",
+  "source_only": true,
+  "strip_prefix": "subtle-2.6.1",
+  "license": "BSD-3-Clause"
+}

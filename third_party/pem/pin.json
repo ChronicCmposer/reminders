@@ -1,0 +1,11 @@
+{
+  "name": "pem",
+  "version": "4.0.1",
+  "upstream": "https://static.crates.io/crates/pem/pem-4.0.1.crate",
+  "sha256": "2562f7914a879222f3cd7641f89ed8f7f0d9784cd17252fb6ca092e7eab03560",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "pem-4.0.1.crate",
+  "source_only": true,
+  "strip_prefix": "pem-4.0.1",
+  "license": "MIT OR Apache-2.0"
+}

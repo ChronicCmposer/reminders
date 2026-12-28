@@ -223,11 +223,19 @@ against the stub backend.
 Goal: generate the private CA, server and client certificates, and terminate mTLS
 with rustls.
 
-- [ ] R5.1 `core/libreminders/pki` (or `deploy`): generation and loading with `rcgen` + `ring`: CA (CN, 10 years), server cert with SANs `DNS:<LocalHostName>.local` and `DNS:*.local`, client cert CN `opencode-connor-debian`; PEM files 0600; never overwrite existing files; `--check`-style validation of an existing set.
-- [ ] R5.2 Server TLS: rustls acceptor requiring a client cert signed by the CA; client TLS: rustls identity + CA store; SNI `SERVER_NAME` option set to the SRV target.
-- [ ] R5.3 Tests: handshake succeeds with a valid client; fails with no client cert, wrong CA, wrong server name.
-- [ ] R5.4 Verify: `bazel test //core/libreminders:pki_tests //core/libreminders:tls_tests --jobs=1`.
-- [ ] R5.5 Review and log defects (`R5-NN` or `No defects found.` with what was checked); commit locally.
+- [x] R5.1 `core/libreminders/pki` (or `deploy`): generation and loading with `rcgen` + `ring`: CA (CN, 10 years), server cert with SANs `DNS:<LocalHostName>.local` and `DNS:*.local`, client cert CN `opencode-connor-debian`; PEM files 0600; never overwrite existing files; `--check`-style validation of an existing set.
+- [x] R5.2 Server TLS: rustls acceptor requiring a client cert signed by the CA; client TLS: rustls identity + CA store; SNI `SERVER_NAME` option set to the SRV target.
+- [x] R5.3 Tests: handshake succeeds with a valid client; fails with no client cert, wrong CA, wrong server name.
+- [x] R5.4 Verify: `bazel test //core/libreminders:pki_tests //core/libreminders:tls_tests --jobs=1`.
+- [x] R5.5 Review and log defects (`R5-NN` or `No defects found.` with what was checked); commit locally.
+
+#### Phase 5 verification evidence (2026-12-28)
+
+- Added `core/libreminders/src/pki.rs` (`PkiPaths`, `PkiError`, `generate_pki`, `generate_pki_at`, `validate_pki`) and `core/libreminders/src/tls.rs` (`server_config`, `client_config`, `tls_acceptor`, `tls_connector`, `server_name_from_srv_target`, in-memory handshake validation), re-exported from `libreminders`; added `ca.key` to `paths` and pinned the TLS stack per crate under `third_party/`: `rcgen` 0.14.12 with `ring` 0.17.14, `rustls` 0.23.49, `rustls-pki-types` 1.16.0, `rustls-webpki`, `tokio-rustls`, `tokio`, `time` 0.3.55, and transitives, all wired in `MODULE.bazel` and `MODULE.bazel.lock`.
+- PKI generation uses `rcgen` + `ring`: CA CN `Reminders Bridge CA`, path length 0, keyCertSign/cRLSign; server CN/SAN `DNS:<LocalHostName>.local` and `DNS:*.local`; client CN `opencode-connor-debian`; all certificates valid 3653 days with one-day clock-skew backdating; all six PEM files mode 0600, PKI directory 0700; existing target paths cause `PkiError::AlreadyExists` without writing any file; validation checks presence, regular file, 0600 mode, and completes an in-memory mTLS handshake against the supplied server name.
+- TLS: rustls server requires a client certificate signed by the CA; client loads the CA root store and client identity; `server_name_from_srv_target` strips whitespace/trailing dot and feeds the SNI/verification name; `ring` default provider is used (deprecated due to no post-quantum algorithms, documented in the README trade-off).
+- Verification: `bazel test //core/libreminders:pki_tests //core/libreminders:tls_tests --jobs=1 --test_output=errors` passed (2 targets, 15 tests: `pki_test` 10, `tls_test` 5); `bazel test //... --jobs=1 --test_output=errors` passed; `bazel build //core/libreminders:all --jobs=1` passed; `git diff --check` clean.
+- Review checked comment-free Starlark/Rust sources, ownership/modes (`999:992`, directories `0770`, files `0660`), no host tools in Bazel actions, secure file creation (`create_new` + cleanup), no secret logging, bounded validation and handshake loops, and error paths. Defect `R5-01` Medium deferred (`*.local` SAN does not validate arbitrary hostnames under rustls-webpki's wildcard rule; exact hostname validates; not blocking); no open Critical or High defect. Phase 5 gate: passed.
 
 ### Phase 6: Mac bridge: MCP server (rmcp), logging, wiring
 

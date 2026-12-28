@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "time_core-module-extension.bzl",
+])
+
+alias(
+    name = "time_core",
+    actual = "@time_core//:time_core",
+)

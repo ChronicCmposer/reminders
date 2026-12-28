@@ -117,3 +117,107 @@ use_repo(unicode_ident, "unicode_ident")
 zmij = use_extension("//third_party/zmij:zmij-module-extension.bzl", "zmij")
 zmij.archive(name = "zmij")
 use_repo(zmij, "zmij")
+
+base64 = use_extension("//third_party/base64:base64-module-extension.bzl", "base64")
+base64.archive(name = "base64")
+use_repo(base64, "base64")
+
+bytes = use_extension("//third_party/bytes:bytes-module-extension.bzl", "bytes")
+bytes.archive(name = "bytes")
+use_repo(bytes, "bytes")
+
+cfg_if = use_extension("//third_party/cfg_if:cfg_if-module-extension.bzl", "cfg_if")
+cfg_if.archive(name = "cfg_if")
+use_repo(cfg_if, "cfg_if")
+
+deranged = use_extension("//third_party/deranged:deranged-module-extension.bzl", "deranged")
+deranged.archive(name = "deranged")
+use_repo(deranged, "deranged")
+
+getrandom = use_extension("//third_party/getrandom:getrandom-module-extension.bzl", "getrandom")
+getrandom.archive(name = "getrandom")
+use_repo(getrandom, "getrandom")
+
+libc = use_extension("//third_party/libc:libc-module-extension.bzl", "libc")
+libc.archive(name = "libc")
+use_repo(libc, "libc")
+
+mio = use_extension("//third_party/mio:mio-module-extension.bzl", "mio")
+mio.archive(name = "mio")
+use_repo(mio, "mio")
+
+num_conv = use_extension("//third_party/num_conv:num_conv-module-extension.bzl", "num_conv")
+num_conv.archive(name = "num_conv")
+use_repo(num_conv, "num_conv")
+
+once_cell = use_extension("//third_party/once_cell:once_cell-module-extension.bzl", "once_cell")
+once_cell.archive(name = "once_cell")
+use_repo(once_cell, "once_cell")
+
+pem = use_extension("//third_party/pem:pem-module-extension.bzl", "pem")
+pem.archive(name = "pem")
+use_repo(pem, "pem")
+
+pin_project_lite = use_extension("//third_party/pin_project_lite:pin_project_lite-module-extension.bzl", "pin_project_lite")
+pin_project_lite.archive(name = "pin_project_lite")
+use_repo(pin_project_lite, "pin_project_lite")
+
+powerfmt = use_extension("//third_party/powerfmt:powerfmt-module-extension.bzl", "powerfmt")
+powerfmt.archive(name = "powerfmt")
+use_repo(powerfmt, "powerfmt")
+
+rcgen = use_extension("//third_party/rcgen:rcgen-module-extension.bzl", "rcgen")
+rcgen.archive(name = "rcgen")
+use_repo(rcgen, "rcgen")
+
+ring = use_extension("//third_party/ring:ring-module-extension.bzl", "ring")
+ring.archive(name = "ring")
+use_repo(ring, "ring")
+
+rustls = use_extension("//third_party/rustls:rustls-module-extension.bzl", "rustls")
+rustls.archive(name = "rustls")
+use_repo(rustls, "rustls")
+
+rustls_pki_types = use_extension("//third_party/rustls_pki_types:rustls_pki_types-module-extension.bzl", "rustls_pki_types")
+rustls_pki_types.archive(name = "rustls_pki_types")
+use_repo(rustls_pki_types, "rustls_pki_types")
+
+rustls_webpki = use_extension("//third_party/rustls_webpki:rustls_webpki-module-extension.bzl", "rustls_webpki")
+rustls_webpki.archive(name = "rustls_webpki")
+use_repo(rustls_webpki, "rustls_webpki")
+
+socket2 = use_extension("//third_party/socket2:socket2-module-extension.bzl", "socket2")
+socket2.archive(name = "socket2")
+use_repo(socket2, "socket2")
+
+subtle = use_extension("//third_party/subtle:subtle-module-extension.bzl", "subtle")
+subtle.archive(name = "subtle")
+use_repo(subtle, "subtle")
+
+time = use_extension("//third_party/time:time-module-extension.bzl", "time")
+time.archive(name = "time")
+use_repo(time, "time")
+
+time_core = use_extension("//third_party/time_core:time_core-module-extension.bzl", "time_core")
+time_core.archive(name = "time_core")
+use_repo(time_core, "time_core")
+
+tokio = use_extension("//third_party/tokio:tokio-module-extension.bzl", "tokio")
+tokio.archive(name = "tokio")
+use_repo(tokio, "tokio")
+
+tokio_rustls = use_extension("//third_party/tokio_rustls:tokio_rustls-module-extension.bzl", "tokio_rustls")
+tokio_rustls.archive(name = "tokio_rustls")
+use_repo(tokio_rustls, "tokio_rustls")
+
+untrusted = use_extension("//third_party/untrusted:untrusted-module-extension.bzl", "untrusted")
+untrusted.archive(name = "untrusted")
+use_repo(untrusted, "untrusted")
+
+yasna = use_extension("//third_party/yasna:yasna-module-extension.bzl", "yasna")
+yasna.archive(name = "yasna")
+use_repo(yasna, "yasna")
+
+zeroize = use_extension("//third_party/zeroize:zeroize-module-extension.bzl", "zeroize")
+zeroize.archive(name = "zeroize")
+use_repo(zeroize, "zeroize")

@@ -183,3 +183,13 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4
 - Evidence: `ReminderBackend::is_icloud_source` defaults to EventKit source type 2 (CalDAV) with case-insensitive title `iCloud`; the Open item from the plan's known-unverified list is not confirmed against the real store on the Mac.
 - Description: The iCloud discriminator has not been verified against the real EventKit source on macOS 26.
 - Resolution or next step: kept behind the backend trait so Phase 11 can adjust it without changing preflight logic; verify `source_type` and `source_title` values during Mac acceptance.
+
+## Phase 5 — PKI and mTLS transport — 2026-12-28
+
+### R5-01
+- Severity: Medium
+- Category: TLS / certificate SAN validation
+- Status: deferred
+- Evidence: generated server certificates contain SANs `DNS:<LocalHostName>.local` and `DNS:*.local` as required, but rustls-webpki's wildcard name validation requires at least two labels after the wildcard label, so a client handshake for `Other-Mac.local` against a `Test-Mac` certificate fails with `certificate not valid for name "Other-Mac.local"; certificate is only valid for DnsName("Test-Mac.local") or DnsName("*.local")`. `pki_test` and `tls_test` assert that the exact `<LocalHostName>.local` name validates.
+- Description: The plan's rationale that the `*.local` SAN survives local hostname churn does not hold under rustls-webpki; only the exact `<LocalHostName>.local` SAN is accepted by the rustls client.
+- Resolution or next step: keep `*.local` in the certificate as required by R5.1 and verify with the SRV target hostname. If the Mac's LocalHostName changes, the server certificate must be reissued with the new hostname (deploy/rotation behavior to be decided in Phase 9/11), or a custom verifier would be required; not blocking Phase 6.

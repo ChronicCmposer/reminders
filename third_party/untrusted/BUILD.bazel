@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "untrusted-module-extension.bzl",
+])
+
+alias(
+    name = "untrusted",
+    actual = "@untrusted//:untrusted",
+)

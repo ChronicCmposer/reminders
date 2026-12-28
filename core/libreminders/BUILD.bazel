@@ -11,9 +11,14 @@ rust_library(
     edition = "2024",
     deps = [
         "@jiff//:jiff",
+        "@rcgen//:rcgen",
+        "@rustls//:rustls",
+        "@rustls_pki_types//:rustls_pki_types",
         "@schemars//:schemars",
         "@serde//:serde",
         "@serde_json//:serde_json",
+        "@time//:time",
+        "@tokio_rustls//:tokio_rustls",
     ],
 )
 
@@ -61,4 +66,40 @@ rust_test(
         ":libreminders",
         "@serde_json//:serde_json",
     ],
+)
+
+rust_test(
+    name = "pki_test",
+    srcs = ["tests/pki_test.rs"],
+    crate_name = "pki_test",
+    crate_root = "tests/pki_test.rs",
+    edition = "2024",
+    deps = [
+        ":libreminders",
+        "@rustls//:rustls",
+    ],
+)
+
+rust_test(
+    name = "tls_test",
+    srcs = ["tests/tls_test.rs"],
+    crate_name = "tls_test",
+    crate_root = "tests/tls_test.rs",
+    edition = "2024",
+    deps = [
+        ":libreminders",
+        "@rustls//:rustls",
+        "@tokio//:tokio",
+        "@tokio_rustls//:tokio_rustls",
+    ],
+)
+
+test_suite(
+    name = "pki_tests",
+    tests = [":pki_test"],
+)
+
+test_suite(
+    name = "tls_tests",
+    tests = [":tls_test"],
 )

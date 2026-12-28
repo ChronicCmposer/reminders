@@ -1,0 +1,11 @@
+{
+  "name": "yasna",
+  "version": "0.6.0",
+  "upstream": "https://static.crates.io/crates/yasna/yasna-0.6.0.crate",
+  "sha256": "b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "yasna-0.6.0.crate",
+  "source_only": true,
+  "strip_prefix": "yasna-0.6.0",
+  "license": "MIT OR Apache-2.0"
+}

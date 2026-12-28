@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "powerfmt-module-extension.bzl",
+])
+
+alias(
+    name = "powerfmt",
+    actual = "@powerfmt//:powerfmt",
+)

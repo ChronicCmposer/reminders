@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "yasna-module-extension.bzl",
+])
+
+alias(
+    name = "yasna",
+    actual = "@yasna//:yasna",
+)

@@ -1,0 +1,11 @@
+{
+  "name": "tokio_rustls",
+  "version": "0.26.6",
+  "upstream": "https://static.crates.io/crates/tokio-rustls/tokio-rustls-0.26.6.crate",
+  "sha256": "c9cc2678c2cdd569ef8215e2afd7954ada2ae20b4fdd2c5fe6139a3b02d105db",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "tokio-rustls-0.26.6.crate",
+  "source_only": true,
+  "strip_prefix": "tokio-rustls-0.26.6",
+  "license": "MIT OR Apache-2.0"
+}

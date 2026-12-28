@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "tokio_rustls-module-extension.bzl",
+])
+
+alias(
+    name = "tokio_rustls",
+    actual = "@tokio_rustls//:tokio_rustls",
+)

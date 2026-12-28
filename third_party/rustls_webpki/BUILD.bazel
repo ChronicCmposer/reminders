@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "rustls_webpki-module-extension.bzl",
+])
+
+alias(
+    name = "rustls_webpki",
+    actual = "@rustls_webpki//:rustls_webpki",
+)

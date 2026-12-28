@@ -1,0 +1,11 @@
+{
+  "name": "deranged",
+  "version": "0.5.9",
+  "upstream": "https://static.crates.io/crates/deranged/deranged-0.5.9.crate",
+  "sha256": "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "deranged-0.5.9.crate",
+  "source_only": true,
+  "strip_prefix": "deranged-0.5.9",
+  "license": "MIT OR Apache-2.0"
+}

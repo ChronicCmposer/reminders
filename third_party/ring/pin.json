@@ -1,0 +1,11 @@
+{
+  "name": "ring",
+  "version": "0.17.14",
+  "upstream": "https://static.crates.io/crates/ring/ring-0.17.14.crate",
+  "sha256": "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "ring-0.17.14.crate",
+  "source_only": true,
+  "strip_prefix": "ring-0.17.14",
+  "license": "Apache-2.0 AND ISC"
+}

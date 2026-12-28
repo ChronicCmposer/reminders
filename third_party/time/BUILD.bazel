@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "time-module-extension.bzl",
+])
+
+alias(
+    name = "time",
+    actual = "@time//:time",
+)

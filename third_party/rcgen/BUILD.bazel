@@ -1,0 +1,11 @@
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "pin.json",
+    "rcgen-module-extension.bzl",
+])
+
+alias(
+    name = "rcgen",
+    actual = "@rcgen//:rcgen",
+)

@@ -1,0 +1,11 @@
+{
+  "name": "socket2",
+  "version": "0.6.7",
+  "upstream": "https://static.crates.io/crates/socket2/socket2-0.6.7.crate",
+  "sha256": "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b",
+  "owner_repo": "rust-lang/crates.io",
+  "asset": "socket2-0.6.7.crate",
+  "source_only": true,
+  "strip_prefix": "socket2-0.6.7",
+  "license": "MIT OR Apache-2.0"
+}
