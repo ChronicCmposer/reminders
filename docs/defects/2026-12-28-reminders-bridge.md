@@ -296,3 +296,13 @@ Completed phases: Phase 0, Phase 1, Phase 2, Phase 3, Phase 4, Phase 5, Phase 6,
 - Evidence: Phase 8 tests use an injectable `FakeResolver` and an in-process TLS server on loopback with test PKI; `MdnsResolver` compiles and its `ScopedIp::V4` selection is unit-tested via `select_ipv4`, but no test browses a real `_reminders-bridge._tcp.local.` record or performs a real mTLS handshake against the Mac bridge with deployed certificates.
 - Description: Real Bonjour discovery, connect timeout, session reuse, and certificate validation against the macOS bridge are unverified until a Mac is reachable.
 - Resolution or next step: perform the end-to-end Mac/container checks in Phase 11 acceptance; the loopback tests and the earlier Linux mdns-sd spike cover the pieces independently.
+
+## Phase 9 — `deploy` tool — 2026-12-28
+
+### R9-01
+- Severity: Info
+- Category: Verification / real macOS and Linux host install
+- Status: deferred
+- Evidence: `deploy_test` exercises `stage_macos` and `stage_linux` against temporary directories with a fake `--check` callback; no test runs the real `RemindersBridge.app/Contents/MacOS/reminders-bridge --check`, the printed keychain/`codesign`/`launchctl` commands, the LaunchAgent, or installation under `/data/reminders-bridge` and `/config/opencode/plugins/reminders-bridge` on the real host paths. `bazel test //deploy:all --jobs=1` passed (10 tests) and `bazel build //deploy:deploy --jobs=1` passed.
+- Description: Real macOS staging, the generated signing identity commands, live `--check` preflight output, and container-path installation remain unverified by hermetic tests.
+- Resolution or next step: verify with the staged bundle in Phase 11 acceptance (`~/Downloads/reminders-bridge/`); the temp-dir tests cover layout, idempotency, PKI preservation, `--force` guard, and modes.

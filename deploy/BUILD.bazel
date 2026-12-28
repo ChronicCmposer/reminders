@@ -1,1 +1,41 @@
+load("@rules_rs//rs:rust_binary.bzl", "rust_binary")
+load("@rules_rs//rs:rust_library.bzl", "rust_library")
+load("@rules_rs//rs:rust_test.bzl", "rust_test")
+
 package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "deploy_lib",
+    srcs = glob(["src/**/*.rs"]),
+    crate_name = "deploy_lib",
+    crate_root = "src/lib.rs",
+    edition = "2024",
+    deps = [
+        "//core/libreminders:libreminders",
+        "@libc//:libc",
+        "@rcgen//:rcgen",
+        "@time//:time",
+    ],
+)
+
+rust_binary(
+    name = "deploy",
+    srcs = ["main.rs"],
+    crate_name = "deploy",
+    crate_root = "main.rs",
+    edition = "2024",
+    deps = [
+        ":deploy_lib",
+    ],
+)
+
+rust_test(
+    name = "deploy_test",
+    srcs = ["tests/deploy_test.rs"],
+    crate_name = "deploy_test",
+    crate_root = "tests/deploy_test.rs",
+    edition = "2024",
+    deps = [
+        ":deploy_lib",
+    ],
+)
