@@ -348,6 +348,21 @@
         }
       }
     },
+    "//third_party/bun:bun-module-extension.bzl%bun": {
+      "general": {
+        "bzlTransitiveDigest": "Sq5ioW64gvA0iKT7XFq/0YET9BE8y+9xL1QsnLjtdxU=",
+        "usagesDigest": "9G4UTtGbICWpJ0r2k2ijebSx9F5mKBisoQ0OaAf3kRQ=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "bun": {
+            "repoRuleId": "@@//third_party/bun:bun-module-extension.bzl%_bun_archive",
+            "attributes": {
+              "pin": "@@//third_party/bun:pin.json"
+            }
+          }
+        }
+      }
+    },
     "//third_party/bytes:bytes-module-extension.bzl%bytes": {
       "general": {
         "bzlTransitiveDigest": "bIsBPv6QkKwAdfQKdKCD5KTHuPvlM1oWZrWT8kriffw=",

@@ -27,12 +27,6 @@ def _release_bundle_impl(ctx):
     mac_dylib = _single_file(ctx.split_attr.mac_dylib["macos"], "mac dylib")
     linux_mcp = _single_file(ctx.split_attr.linux_mcp["linux"], "linux mcp")
 
-    out = ctx.actions.declare_directory(ctx.label.name)
-    args = ctx.actions.args()
-    args.add("assemble")
-    args.add(out.path)
-    args.add(ctx.file.build_info.path)
-
     entries = [
         ("deploy-linux-arm64", deploy_linux, "0755"),
         ("deploy-darwin-arm64", deploy_macos, "0755"),
@@ -44,10 +38,21 @@ def _release_bundle_impl(ctx):
         ("linux/bin/reminders-mcp", linux_mcp, "0755"),
         ("linux/plugin/reminders-bridge/index.ts", ctx.file.plugin, "0644"),
     ]
+    output_dir = ctx.bin_dir.path
+    if ctx.label.package:
+        output_dir = output_dir + "/" + ctx.label.package
+    outputs = []
+    args = ctx.actions.args()
+    args.add("assemble")
+    args.add(output_dir)
+    args.add(ctx.file.build_info.path)
     for destination, file, mode in entries:
+        outputs.append(ctx.actions.declare_file(destination))
         args.add(destination)
         args.add(file.path)
         args.add(mode)
+    info_output = ctx.actions.declare_file("BUILD-INFO")
+    outputs.append(info_output)
 
     inputs = [
         ctx.file.build_info,
@@ -65,11 +70,11 @@ def _release_bundle_impl(ctx):
         executable = ctx.executable._tool,
         arguments = [args],
         inputs = depset(inputs),
-        outputs = [out],
+        outputs = outputs,
         mnemonic = "ReleaseBundle",
         progress_message = "Assembling release bundle %s" % ctx.label.name,
     )
-    return [DefaultInfo(files = depset([out]))]
+    return [DefaultInfo(files = depset(outputs))]
 
 release_bundle = rule(
     implementation = _release_bundle_impl,

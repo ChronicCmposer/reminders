@@ -45,10 +45,10 @@ Each component has its own README: `core/libreminders/README.md`,
 - Mac: macOS arm64 with Parallels Shared Networking, signed in to iCloud, with
   the Reminders list you want the model to manage already created.
 - A shared folder `~/Downloads/reminders-bridge/`: the Mac writes the client
-  certificate files into it and the container reads them, and both sides find
-  the staged release bundle there.
+  certificate files into it and the container reads them. The release archive
+  is extracted into this folder on both sides.
 
-## Build, test, and stage the release bundle
+## Build, test, and publish the release archive
 
 On the container:
 
@@ -57,22 +57,29 @@ bazel test //... --jobs=1
 bazel build //core/libreminders:all
 ```
 
-Stage the release bundle into `/root/Downloads/reminders-bridge/`:
+Build the deployment archive:
 
 ```sh
-bazel build //:release_bundle --jobs=1
-bazel run //:stage_release_bundle --jobs=1
+bazel build //:reminders_bridge_arm64_deployment --jobs=1
 ```
 
-The staged tree holds `deploy-darwin-arm64`, `deploy-linux-arm64`,
-`BUILD-INFO`, `mac/RemindersBridge.app/…`,
-`mac/config.json`, `mac/cc.cmposer.reminders-bridge.plist`,
-`linux/bin/reminders-mcp`, and `linux/plugin/reminders-bridge/index.ts`. The
-Mac `deploy` adds `client/{ca.crt,client.crt,client.key}` to this folder.
+Publish a versioned archive into `~/Downloads/`:
 
-A local build stamps `BUILD-INFO` with an all-zero commit. Build a release
-bundle with `--config=release` from a clean annotated tag with a configured
-remote to stamp the real commit.
+```sh
+bazel run --config=release //:publish --jobs=1
+```
+
+That writes `~/Downloads/reminders-bridge-arm64-deployment-vX.Y.Z.tar.gz`. The
+archive holds `deploy-darwin-arm64`, `deploy-linux-arm64`, `BUILD-INFO`,
+`mac/RemindersBridge.app/…`, `mac/config.json`,
+`mac/cc.cmposer.reminders-bridge.plist`, `linux/bin/reminders-mcp`, and
+`linux/plugin/reminders-bridge/index.ts`. Extract it into
+`~/Downloads/reminders-bridge/` on both sides; the Mac `deploy` adds
+`client/{ca.crt,client.crt,client.key}` to that folder.
+
+A local build stamps `BUILD-INFO` with an all-zero commit. Publishing with
+`--config=release` requires a clean annotated tag with all remotes synced and
+stamps the real commit.
 
 ## Install
 
@@ -151,6 +158,8 @@ The check prints one line per preflight step (`config`, `interface`,
 From the shared folder on the container:
 
 ```sh
+mkdir -p /root/Downloads/reminders-bridge
+tar -xzf ~/Downloads/reminders-bridge-arm64-deployment-vX.Y.Z.tar.gz -C /root/Downloads/reminders-bridge
 cd /root/Downloads/reminders-bridge
 ./deploy-linux-arm64
 ```
@@ -180,8 +189,8 @@ differs from the bundle; an identical key is left in place.
 | Command | Where | Purpose |
 | --- | --- | --- |
 | `bazel test //... --jobs=1` | Container | Run all hermetic tests |
-| `bazel build //:release_bundle --jobs=1` | Container | Build the release bundle |
-| `bazel run //:stage_release_bundle --jobs=1` | Container | Copy the bundle to `/root/Downloads/reminders-bridge/` |
+| `bazel build //:reminders_bridge_arm64_deployment --jobs=1` | Container | Build the deployment archive |
+| `bazel run --config=release //:publish --jobs=1` | Container | Publish the versioned archive to `~/Downloads/` |
 | `./deploy-darwin-arm64` | Mac | Stage the app, config, PKI, LaunchAgent, and client files |
 | `./deploy-linux-arm64` | Container | Install `reminders-mcp`, client certificates, and plugin |
 | `reminders-bridge --check` | Mac | Run preflight only and print the report; exit 0 or 1 |

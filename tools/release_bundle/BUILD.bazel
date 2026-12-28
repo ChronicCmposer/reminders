@@ -10,15 +10,6 @@ go_binary(
     ],
 )
 
-go_binary(
-    name = "stage_release_bundle",
-    srcs = [
-        "bundle.go",
-        "main.go",
-    ],
-    data = ["//:release_bundle"],
-)
-
 go_test(
     name = "bundle_test",
     size = "small",

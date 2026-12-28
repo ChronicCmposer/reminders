@@ -1,4 +1,6 @@
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("//rules:build_info.bzl", "build_info")
+load("//rules:publish.bzl", "publish")
 load("//rules:release_bundle.bzl", "release_bundle")
 
 package(default_visibility = ["//visibility:public"])
@@ -21,8 +23,29 @@ release_bundle(
     plugin = "//core:index.ts",
 )
 
+pkg_tar(
+    name = "reminders_bridge_arm64_deployment",
+    extension = "tar.gz",
+    package_file_name = "reminders-bridge-arm64-deployment.tar.gz",
+    srcs = [":release_bundle"],
+    strip_prefix = ".",
+    mode = "0644",
+    modes = {
+        "deploy-darwin-arm64": "0755",
+        "deploy-linux-arm64": "0755",
+        "linux/bin/reminders-mcp": "0755",
+        "mac/RemindersBridge.app/Contents/Frameworks/libreminders_ffi_dylib.dylib": "0755",
+        "mac/RemindersBridge.app/Contents/MacOS/reminders-bridge": "0755",
+    },
+)
+
+publish(
+    name = "publish",
+    archives = [":reminders_bridge_arm64_deployment"],
+)
+
 alias(
-    name = "stage_release_bundle",
-    actual = "//tools/release_bundle:stage_release_bundle",
+    name = "bump_version",
+    actual = "//tools/bump_version:bump_version",
     visibility = ["//visibility:public"],
 )
